@@ -117,14 +117,14 @@ const totale = String(inEvidenza.length).padStart(2, '0');
      (Benny ≈ 2,00em, Store corsivo ≈ 1,63em, più un margine). */
   .sala__scena {
     --g: clamp(1rem, 2.5vw, 3rem);
-    --fs: min(calc((100vw - 2 * var(--gutter) - 2 * var(--g) - 36vw) / 3.75), 26svh);
+    --fs: min(calc((100vw - 2 * var(--gutter) - 2 * var(--g) - 36vw) / 4.1), 26svh);
     --top: calc(var(--nav-h) + 2.5rem);
     --bot: calc(var(--gutter) + 5rem);
   }
   .sala__nome, .sala__quadri {
     position: absolute; inset: 0;
     display: grid; gap: var(--g);
-    grid-template-columns: calc(var(--fs) * 2.05) minmax(0, 1fr) calc(var(--fs) * 1.7);
+    grid-template-columns: calc(var(--fs) * 2.05) minmax(0, 1fr) calc(var(--fs) * 2.05);
     grid-template-rows: var(--top) minmax(0, 1fr) var(--bot);
     margin: 0; padding: 0 var(--gutter);
   }
@@ -134,9 +134,16 @@ const totale = String(inEvidenza.length).padStart(2, '0');
     font-size: var(--fs); line-height: 0.8; letter-spacing: -0.035em;
     white-space: nowrap; user-select: none;
   }
+  /* Le parole stanno attaccate all'opera: lo script misura quanto spazio resta tra opera e bordo
+     della cella e le sposta (--bx/--by, --sx/--sy), anche quando l'opera cambia formato.
+     Senza script restano ai bordi della cella, comunque senza toccare l'opera. */
   .sala__parola { display: block; will-change: transform; }
-  .sala__parola:first-child { grid-area: 2 / 1; justify-self: start; align-self: center; }
-  .sala__parola:nth-child(2) { grid-area: 2 / 3; justify-self: end; align-self: center; font-style: italic; }
+  .sala__parola:first-child { grid-area: 2 / 1; justify-self: end; align-self: center; translate: var(--bx, 0px) var(--by, 0px); }
+  .sala__parola:nth-child(2) {
+    grid-area: 2 / 3; justify-self: start; align-self: center; font-style: italic;
+    padding-right: 0.08em; /* la "e" corsiva sporge oltre la sua scatola */
+    translate: var(--sx, 0px) var(--sy, 0px);
+  }
 
   .sala__quadri { z-index: 2; pointer-events: none; }
   .sala__cella {
@@ -147,7 +154,7 @@ const totale = String(inEvidenza.length).padStart(2, '0');
   .sala__quadro {
     grid-area: 1 / 1;
     margin: 0;
-    width: min(100cqw, calc(var(--r) * min(100cqh, 64svh)), 34rem * var(--r));
+    width: min(100cqw, calc(var(--r) * min(100cqh, 64svh)), 48rem * var(--r));
     aspect-ratio: var(--r);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25), 0 40px 80px -30px rgba(0, 0, 0, 0.75);
     opacity: 0; visibility: hidden;
@@ -239,7 +246,7 @@ const totale = String(inEvidenza.length).padStart(2, '0');
       grid-template-rows: var(--top) calc(var(--fs) * 0.8) minmax(0, 1fr) calc(var(--fs) * 0.8) var(--bot);
     }
     .sala__parola:first-child { grid-area: 2 / 1; justify-self: start; align-self: end; }
-    .sala__parola:nth-child(2) { grid-area: 4 / 1; justify-self: end; align-self: start; }
+    .sala__parola:nth-child(2) { grid-area: 4 / 1; justify-self: end; align-self: start; padding-right: 0; }
     .sala__cella { grid-area: 3 / 1; }
   }
   /* Telefoni: in basso c'è più spazio occupato da didascalia, numero e pulsanti */
@@ -270,6 +277,35 @@ const totale = String(inEvidenza.length).padStart(2, '0');
   const sala = document.querySelector<HTMLElement>('[data-sala]');
   const dati: Dato[] = JSON.parse(document.querySelector('[data-sala-dati]')?.textContent ?? '[]');
 
+  // Avvicina "Benny" e "Store" all'opera visibile: calcola lo spazio libero tra opera e bordo della cella.
+  // Orizzontale: Benny scorre verso destra, Store verso sinistra. Verticale: Benny scende, Store sale,
+  // e in orizzontale si allineano ai lati dell'opera (senza uscire dalla cella).
+  const misuraParole = (q: HTMLElement) => {
+    const cella = sala!.querySelector<HTMLElement>('.sala__cella')!;
+    const [b, st] = [...sala!.querySelectorAll<HTMLElement>('[data-parola]')];
+    const cw = cella.clientWidth, ch = cella.clientHeight;
+    const dx = Math.max(0, (cw - q.offsetWidth) / 2), dy = Math.max(0, (ch - q.offsetHeight) / 2);
+    const verticale = matchMedia('(orientation: portrait)').matches;
+    if (!verticale) return { bx: dx, by: 0, sx: -dx, sy: 0 };
+    return {
+      bx: Math.max(0, Math.min(dx, cw - b.offsetWidth)), by: dy,
+      sx: -Math.max(0, Math.min(dx, cw - st.offsetWidth)), sy: -dy,
+    };
+  };
+  const applica = (q: HTMLElement) => {
+    const m = misuraParole(q);
+    for (const [k, v] of Object.entries(m)) sala!.style.setProperty(`--${k}`, `${v}px`);
+    return m;
+  };
+  const attiva = () => sala?.querySelector<HTMLElement>('[data-quadro]:not([aria-hidden])') ?? sala?.querySelector<HTMLElement>('[data-quadro]');
+  if (sala) {
+    const q0 = attiva();
+    if (q0) {
+      applica(q0);
+      new ResizeObserver(() => { const q = attiva(); if (q) applica(q); }).observe(sala.querySelector('.sala__cella')!);
+    }
+  }
+
   if (sala && dati.length && !riduci()) {
     const { gsap, ScrollTrigger } = initMovimento();
     gsap.registerPlugin(SplitText);
@@ -298,9 +334,6 @@ const totale = String(inEvidenza.length).padStart(2, '0');
       .from(quadri[0], { clipPath: 'inset(10% 10% 10% 10%)', scale: 0.94, duration: 1.2, ease: 'expo.out' }, 0.15)
       .from(ui, { opacity: 0, y: 12, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, 0.5);
 
-    // Il nome si apre ai lati mentre si scorre (poco: resta dentro il margine dello schermo)
-    gsap.to(parole[0], { xPercent: -4, ease: 'none', scrollTrigger: { trigger: sala, start: 'top top', end: 'bottom bottom', scrub: true } });
-    gsap.to(parole[1], { xPercent: 4, ease: 'none', scrollTrigger: { trigger: sala, start: 'top top', end: 'bottom bottom', scrub: true } });
 
     const cambiaTesto = (el: HTMLElement, testo: string, verso: number) => {
       gsap.timeline()
@@ -331,6 +364,9 @@ const totale = String(inEvidenza.length).padStart(2, '0');
       cambiaTesto(titEl, dati[i].titolo, verso);
       link.href = `/opere/${dati[i].slug}`;
       linkNome.textContent = dati[i].titolo;
+      // le parole seguono il nuovo formato dell'opera
+      const m = misuraParole(a);
+      gsap.to(sala, { '--bx': `${m.bx}px`, '--by': `${m.by}px`, '--sx': `${m.sx}px`, '--sy': `${m.sy}px`, duration: 0.9, ease: 'power3.inOut' });
       attivo = i;
     };
 
