@@ -6,7 +6,8 @@ export const negozio = {
   nome: 'Benny Store',
   qualifica: 'Arte & Abbigliamento',
   motto: ['Le idee migliori per sorprendere.', 'Gli oggetti unici che volevi.'],
-  telefono: { vista: '+39 350 133 0118', href: 'tel:+393501330118' },
+  telefono: { vista: '+39 350 133 0118', href: 'tel:+393501330118' }, // cellulare
+  telefonoFisso: { vista: '+39 348 406 8303', href: 'tel:+393484068303' },
   email: 'g.bennystore1@gmail.com',
   indirizzo: { via: 'Via delle Betulle 1/3', citta: 'Cesano Boscone', provincia: 'MI', cap: null as string | null },
   piva: '14931470968',
