@@ -1,8 +1,11 @@
 ---
 import { negozio } from '../data/sito';
+const qui = Astro.url.pathname.replace(/\/$/, '');
 const link = [
   { href: '/#chi-sono', label: 'Chi sono' },
   { href: '/#collezione', label: 'Collezione' },
+  { href: '/oggettistica', label: 'Oggettistica' },
+  { href: '/abbigliamento', label: 'Abbigliamento' },
   { href: '/#spazio', label: 'Lo spazio' },
   { href: '/#visita', label: 'Visita' },
 ];
@@ -14,7 +17,7 @@ const link = [
 
   <nav class="nav__link" aria-label="Principale">
     <ul>
-      {link.map((l, i) => <li><a class="sottolinea" href={l.href}><span class="nav__n" aria-hidden="true">0{i + 1}</span>{l.label}</a></li>)}
+      {link.map((l, i) => <li><a class="sottolinea" href={l.href} aria-current={l.href === qui ? 'page' : undefined}><span class="nav__n" aria-hidden="true">0{i + 1}</span>{l.label}</a></li>)}
     </ul>
   </nav>
 
@@ -32,7 +35,7 @@ const link = [
 <div class="menu" id="menu-mobile" hidden data-menu>
   <nav aria-label="Menu mobile">
     <ul>
-      {link.map((l, i) => <li><a href={l.href}><span class="etichetta">0{i + 1}</span>{l.label}</a></li>)}
+      {link.map((l, i) => <li><a href={l.href} aria-current={l.href === qui ? 'page' : undefined}><span class="etichetta">0{i + 1}</span>{l.label}</a></li>)}
     </ul>
   </nav>
   <div class="menu__contatti">
@@ -68,6 +71,8 @@ const link = [
     font-size: var(--fs-etichetta); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
   }
   .nav__link a::after { bottom: 0.5rem; }
+  .nav__link a[aria-current='page']::after { transform: scaleX(1); }
+  .menu li a[aria-current='page'] { font-weight: 600; }
   .nav__n { font-family: var(--serif); font-style: italic; font-size: 0.95rem; letter-spacing: 0; text-transform: none; opacity: 0.7; }
 
   .nav__cta {
@@ -84,7 +89,7 @@ const link = [
 
   .nav__menu { display: none; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 1200px) {
     .nav { grid-template-columns: 1fr auto auto; gap: 0.5rem; }
     .nav__link { display: none; }
     .nav__cta span {
@@ -119,7 +124,7 @@ const link = [
   .menu li { border-bottom: 1px solid var(--linea); }
   .menu li a {
     display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.9rem 0;
-    font-family: var(--serif); font-style: italic; font-size: clamp(2.5rem, 12vw, 4rem); line-height: 1;
+    font-family: var(--serif); font-style: italic; font-size: clamp(2.25rem, 10vw, 3.5rem); line-height: 1;
     text-decoration: none;
   }
   .menu li a .etichetta { font-family: var(--font); font-style: normal; color: var(--grafite); }

@@ -1,21 +1,20 @@
 ---
-// LA COLLEZIONE — tutte le opere, ognuna "appesa" alla sua parete.
+// LA COLLEZIONE — tutte le opere d'arte (oggettistica e abbigliamento hanno la loro pagina), ognuna "appesa" alla sua parete.
 // Filtri per sezione (i riquadri si riordinano con GSAP Flip), numero da catalogo, titolo, sezione.
 // Al passaggio la parete prende il colore dell'opera. Ogni opera ha la sua pagina.
 import { Picture } from 'astro:assets';
-import { opere, categorie, type Categoria } from '../data/opere';
+import { soloArte as opere, categorie, eArte, type Categoria } from '../data/opere';
 import { natale } from '../data/sito';
 const conta = (c: Categoria) => opere.filter((o) => o.categoria === c).length;
-// i filtri delle sezioni ancora vuote (es. abbigliamento prima del primo caricamento) non si mostrano
-const sezioni = (Object.keys(categorie) as Categoria[]).filter((c) => conta(c) > 0);
-const conNegozio = opere.some((o) => !o.arte);
+// solo le sezioni d'arte, e solo quelle con almeno un'opera
+const sezioni = (Object.keys(categorie) as Categoria[]).filter((c) => eArte(c) && conta(c) > 0);
 ---
 <section class="collezione sezione" id="collezione" aria-labelledby="collezione-titolo" data-collezione>
   <header class="collezione__testa">
     <p class="etichetta collezione__eti" data-svela>Le opere{natale && <span class="collezione__natale"> · Idee regalo per Natale</span>}</p>
     <h2 id="collezione-titolo" class="titolo-sezione" data-svela>La collezione<span class="collezione__tot">({opere.length})</span></h2>
     <p class="collezione__intro" data-svela>
-      {natale && 'A Natale un quadro è il regalo che resta. '}Le opere scelte dalle nostre pareti{conNegozio && ', e qualche idea dal negozio'}. Artista, tecnica, misure e prezzo
+      {natale && 'A Natale un quadro è il regalo che resta. '}Le opere scelte dalle nostre pareti. Artista, tecnica, misure e prezzo
       te li diciamo in galleria o al telefono.
     </p>
   </header>

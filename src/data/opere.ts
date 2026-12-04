@@ -41,12 +41,20 @@ const conImmagine = voci.filter((v) => {
   return presente;
 });
 
-export const opere = conImmagine.map((v, i) => {
+/** Il "reparto": le opere d'arte stanno tutte insieme, oggettistica e abbigliamento hanno la loro pagina */
+const repartoDi = (c: Categoria) => (eArte(c) ? 'arte' : c);
+const contatori: Record<string, number> = {};
+
+export const opere = conImmagine.map((v) => {
   const img = immagini[`../assets/opere/${v.slug}.jpg`]!.default;
   const accento = /^#[0-9a-f]{6}$/i.test(v.accento) ? v.accento : '#8a6f4d';
+  const reparto = repartoDi(v.categoria);
+  contatori[reparto] = (contatori[reparto] ?? 0) + 1;
   return {
     ...v,
-    numero: String(i + 1).padStart(2, '0'),
+    /** numero da catalogo, dentro il suo reparto */
+    numero: String(contatori[reparto]).padStart(2, '0'),
+    reparto,
     img,
     accento,
     /** la "parete" dietro l'opera: il suo colore, abbassato verso l'antracite */
@@ -69,8 +77,11 @@ function scegli(slug: string[], quante: number, escluse: Opera[] = []) {
   return scelte.slice(0, quante);
 }
 
-/** Solo le opere d'arte: sala d'ingresso e manifesto non mostrano oggetti e abbigliamento */
+/** Solo le opere d'arte: collezione, sala d'ingresso e manifesto non mostrano oggetti e abbigliamento */
 export const soloArte = opere.filter((o) => o.arte);
+
+/** I pezzi dello stesso reparto (per numerazione e precedente/successiva) */
+export const delReparto = (o: Opera) => opere.filter((x) => x.reparto === o.reparto);
 
 /** Le opere caricate dal titolare, dalla più recente */
 const nuoveArrivate = soloArte

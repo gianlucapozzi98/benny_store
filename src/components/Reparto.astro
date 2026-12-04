@@ -1,0 +1,148 @@
+---
+// UN REPARTO DEL NEGOZIO (Oggettistica, Abbigliamento) — la sua pagina, raggiungibile dal menu.
+// Finché il titolare non carica il primo pezzo da /gestione, la pagina dice che si sta riempiendo.
+import Base from '../layouts/Base.astro';
+import { Picture } from 'astro:assets';
+import { opere, categorie, type Categoria } from '../data/opere';
+import { negozio, mailto, natale } from '../data/sito';
+
+interface Props { categoria: Extract<Categoria, 'oggettistica' | 'abbigliamento'> }
+const { categoria } = Astro.props;
+const nome = categorie[categoria].nome;
+const pezzi = opere.filter((o) => o.categoria === categoria);
+
+const testi = {
+  oggettistica: {
+    intro: 'Oggetti per la casa e idee regalo, scelti uno per uno. Misure, disponibilità e prezzo te li diciamo noi, al telefono o in negozio.',
+    attesa: 'Stiamo riempiendo gli scaffali',
+    attesaTesto: 'Gli oggetti arriveranno qui a breve, uno alla volta. Intanto li trovi già in negozio: passa a trovarci o chiamaci.',
+    descrizione: 'Oggettistica e idee regalo da Benny Store, in via delle Betulle a Cesano Boscone.',
+  },
+  abbigliamento: {
+    intro: 'Capi scelti uno per uno, da vedere e provare in negozio. Taglie, disponibilità e prezzo: chiedili a noi.',
+    attesa: 'Stiamo sistemando le grucce',
+    attesaTesto: 'I capi arriveranno qui a breve, uno alla volta. Intanto li trovi già in negozio: passa a trovarci o chiamaci.',
+    descrizione: 'Abbigliamento da Benny Store, in via delle Betulle a Cesano Boscone.',
+  },
+}[categoria];
+---
+<Base title={`${nome} | Benny Store`} description={`${testi.descrizione} ${testi.intro}`.slice(0, 155)}>
+  <section class="reparto sezione" aria-labelledby="reparto-titolo" data-reparto>
+    <header class="reparto__testa">
+      <p class="etichetta reparto__eti" data-svela>Il negozio{natale && <span class="reparto__natale"> · Idee regalo per Natale</span>}</p>
+      <h1 id="reparto-titolo" class="titolo-sezione" data-svela>
+        {nome}{pezzi.length > 0 && <span class="reparto__tot">({pezzi.length})</span>}
+      </h1>
+      <p class="reparto__intro" data-svela>{testi.intro}</p>
+    </header>
+
+    {pezzi.length === 0 ? (
+      <div class="attesa" data-svela>
+        <p class="etichetta attesa__eti">In arrivo</p>
+        <h2 class="attesa__titolo">{testi.attesa}<span aria-hidden="true">…</span></h2>
+        <p class="attesa__testo">{testi.attesaTesto}</p>
+        <div class="attesa__cta">
+          <a class="btn btn--scuro" href={negozio.telefono.href}>Chiamaci · {negozio.telefono.vista}</a>
+          <a class="btn btn--scuro btn--vuoto" href={mailto(`${nome} da Benny Store`, `Ciao Benny Store,\nvorrei qualche informazione su ${nome.toLowerCase()}.\n\nGrazie!`)}>Scrivici</a>
+        </div>
+        <a class="attesa__altro sottolinea" href="/#collezione">Intanto guarda la collezione <span aria-hidden="true">→</span></a>
+      </div>
+    ) : (
+      <ul class="pezzi">
+        {pezzi.map((o) => (
+          <li>
+            <a class="pezzo" href={`/opere/${o.slug}`} data-cursore="Guarda">
+              <div class:list={['pezzo__parete', { 'pezzo__parete--larga': o.orizzontale }]} style={`--fondo:${o.fondo}`}>
+                <Picture
+                  src={o.img} alt={o.alt} formats={['avif', 'webp']} data-vt={o.slug}
+                  widths={[320, 480, 720, 960]} sizes="(max-width: 700px) 45vw, (max-width: 1100px) 40vw, 28vw"
+                  loading="lazy" decoding="async"
+                />
+              </div>
+              <div class="pezzo__dida">
+                <span class="pezzo__num" aria-hidden="true">{o.numero}</span>
+                <span class="pezzo__titolo">{o.titolo}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Base>
+
+<style>
+  .reparto { max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding-top: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem)); }
+  .reparto__testa {
+    display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 1.5rem;
+    padding-bottom: clamp(2rem, 4vw, 3rem); margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--linea);
+  }
+  .reparto__eti { grid-column: 1 / -1; color: var(--grafite); }
+  .reparto__natale { color: var(--natale-rosso); }
+  .reparto__testa h1 { grid-column: 1 / span 8; }
+  .reparto__tot { font-family: var(--font); font-style: normal; font-size: max(0.75rem, 0.16em); font-weight: 600; letter-spacing: 0.1em; vertical-align: top; margin-left: 0.5em; }
+  .reparto__intro { grid-column: 9 / span 4; align-self: end; max-width: 34ch; color: var(--grafite); }
+
+  /* Reparto ancora vuoto */
+  .attesa {
+    display: grid; justify-items: start; gap: 1.25rem;
+    max-width: 44rem; padding: clamp(2rem, 5vw, 3.5rem);
+    background: var(--carta-2); border-radius: 4px;
+  }
+  .attesa__eti { color: var(--grafite); }
+  .attesa__titolo { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: clamp(2.25rem, 1.4rem + 3vw, 3.75rem); line-height: 1; letter-spacing: -0.01em; }
+  .attesa__testo { max-width: 40ch; color: #2c2d31; }
+  .attesa__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+  .attesa__altro { font-size: var(--fs-etichetta); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; padding: 0.5rem 0; }
+
+  /* Con dei pezzi: la stessa "parete" della collezione */
+  .pezzi {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(1.25rem, 3vw, 3rem); row-gap: clamp(3rem, 6vw, 5rem);
+    align-items: start;
+  }
+  .pezzo { display: grid; gap: 1rem; text-decoration: none; color: inherit; }
+  .pezzo__parete {
+    display: grid; place-items: center; aspect-ratio: 4 / 5; padding: 13%;
+    background: var(--carta-2); overflow: hidden;
+    transition: background-color var(--dur-lenta) var(--ease-out);
+  }
+  .pezzo__parete--larga { padding: 9%; }
+  .pezzo__parete :global(picture) { display: contents; }
+  .pezzo__parete :global(img) {
+    width: auto; height: auto; max-width: 100%; max-height: 100%;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18), 0 22px 40px -18px rgba(0, 0, 0, 0.55);
+    transition: transform var(--dur-lenta) var(--ease-out);
+  }
+  .pezzo:hover .pezzo__parete, .pezzo:focus-visible .pezzo__parete { background: var(--fondo); }
+  .pezzo:hover :global(img), .pezzo:focus-visible :global(img) { transform: scale(1.045); }
+  .pezzo__dida { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--linea); }
+  .pezzo__num { font-family: var(--serif); font-style: italic; font-size: 1.25rem; line-height: 1; color: var(--grafite); }
+  .pezzo__titolo { font-family: var(--serif); font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.875rem); line-height: 1.05; }
+
+  @media (max-width: 1100px) {
+    .reparto__testa h1 { grid-column: 1 / -1; }
+    .reparto__intro { grid-column: 1 / span 9; }
+    .pezzi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .reparto__intro { grid-column: 1 / -1; }
+    .pezzi { column-gap: 0.9rem; row-gap: 2.5rem; }
+    .attesa__cta { flex-direction: column; align-self: stretch; }
+  }
+</style>
+
+<script>
+  // Passaggio verso la pagina del pezzo: l'immagine cliccata "vola" nella pagina nuova
+  window.addEventListener('pageswap', (e: Event) => {
+    const ev = e as Event & { viewTransition?: unknown; activation?: { entry?: { url: string } } };
+    if (!ev.viewTransition || !ev.activation?.entry) return;
+    const slug = new URL(ev.activation.entry.url).pathname.match(/^\/opere\/([^/.]+)/)?.[1];
+    const el = slug && document.querySelector<HTMLElement>(`[data-vt="${slug}"]`);
+    if (!el) return;
+    el.style.viewTransitionName = 'opera-attiva';
+    addEventListener('pageshow', () => { el.style.viewTransitionName = ''; }, { once: true });
+  });
+</script>
