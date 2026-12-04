@@ -190,12 +190,55 @@ const etag = async (url: string) => {
   try { return (await fetch(`${url}?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })).headers.get('etag'); } catch { return null; }
 };
 
+// ——— Le tre aree: opere d'arte, oggettistica, abbigliamento ———
+
+type Area = 'opere' | 'oggettistica' | 'abbigliamento';
+const areaDi = (categoria: string): Area =>
+  categoria === 'oggettistica' || categoria === 'abbigliamento' ? categoria : 'opere';
+
+const AREE: Record<Area, {
+  aggiungi: string; nuova: string; vuoto: string; cosa: string;
+  notaFoto: string; notaRitaglio: string; titolo: string; descr: string; descrEs: string; dettagliEs: string; notaElenco: string;
+}> = {
+  opere: {
+    aggiungi: 'Aggiungi un’opera', nuova: 'Nuova opera', vuoto: 'Nessuna opera ancora.', cosa: 'dell’opera',
+    notaFoto: 'Fotografa il quadro dritto, di fronte, con buona luce. Poi lo ritagli qui sotto.',
+    notaRitaglio: 'Trascina gli angoli per tenere solo il quadro, senza muro.',
+    titolo: 'Es. Ragazza con l’ombrello', descr: 'Due righe sull’opera', descrEs: 'Cosa si vede, i colori, cosa la rende speciale.',
+    dettagliEs: 'Es. Su tela, firmata · Grafica numerata 12/50',
+    notaElenco: 'Le opere nuove compaiono per prime nella collezione. Le ultime 5 caricate vanno anche nella sala d’ingresso, in cima al sito.',
+  },
+  oggettistica: {
+    aggiungi: 'Aggiungi un oggetto', nuova: 'Nuovo oggetto', vuoto: 'Nessun oggetto ancora: aggiungi il primo.', cosa: 'dell’oggetto',
+    notaFoto: 'Fotografa l’oggetto su uno sfondo semplice, con buona luce. Poi lo ritagli qui sotto.',
+    notaRitaglio: 'Trascina gli angoli per tenere solo l’oggetto.',
+    titolo: 'Es. Vaso in ceramica blu', descr: 'Due righe sull’oggetto', descrEs: 'Materiale, colori, a chi regalarlo.',
+    dettagliEs: 'Es. Ceramica fatta a mano · Alto 25 cm',
+    notaElenco: 'Gli oggetti compaiono nella collezione del sito, nella sezione Oggettistica.',
+  },
+  abbigliamento: {
+    aggiungi: 'Aggiungi un capo', nuova: 'Nuovo capo', vuoto: 'Nessun capo ancora: aggiungi il primo.', cosa: 'del capo',
+    notaFoto: 'Fotografa il capo steso o su una gruccia, con buona luce. Poi lo ritagli qui sotto.',
+    notaRitaglio: 'Trascina gli angoli per tenere solo il capo.',
+    titolo: 'Es. Felpa con cappuccio rossa', descr: 'Due righe sul capo', descrEs: 'Tessuto, vestibilità, colori disponibili.',
+    dettagliEs: 'Es. Taglie dalla S alla XL · 100% cotone',
+    notaElenco: 'I capi compaiono nella collezione del sito, nella sezione Abbigliamento.',
+  },
+};
+
+const leggiArea = (): Area => {
+  try { const a = localStorage.getItem('bs-gestione-area'); if (a && a in AREE) return a as Area; } catch {}
+  return 'opere';
+};
+
 // ——— La pagina ———
 
 export function avviaGestione() {
   let opere: Opera[] = [];
   let inModifica: Opera | null = null;
   let fotoScelta = false;
+  let area: Area = leggiArea();
+  let areaModulo: Area = area;
 
   const form = $<HTMLFormElement>('[data-form-opera]');
   const errModulo = $('[data-errore]', form);
@@ -223,7 +266,7 @@ export function avviaGestione() {
   async function apriElenco() {
     mostra('elenco');
     const ul = $('[data-elenco]');
-    ul.innerHTML = '<li class="nota">Carico le opere…</li>';
+    ul.innerHTML = '<li class="nota">Carico…</li>';
     try {
       opere = (await api<{ opere: Opera[] }>('opere')).opere;
     } catch (x) {
@@ -231,15 +274,33 @@ export function avviaGestione() {
       const li = document.createElement('li'); li.className = 'errore'; li.textContent = (x as Error).message; ul.append(li);
       return;
     }
-    $('[data-conta]').textContent = `(${opere.length})`;
-    ul.replaceChildren(...opere.map((o) => {
+    mostraElenco();
+  }
+
+  function mostraElenco() {
+    const ul = $('[data-elenco]');
+    const t = AREE[area];
+    document.querySelectorAll<HTMLButtonElement>('[data-area]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.area === area)));
+    (Object.keys(AREE) as Area[]).forEach((a) => {
+      $(`[data-conta-area="${a}"]`).textContent = String(opere.filter((o) => areaDi(o.categoria) === a).length);
+    });
+    $('[data-nuova-testo]').textContent = t.aggiungi;
+    $('[data-nota-elenco]').textContent = t.notaElenco;
+    const visibili = opere.filter((o) => areaDi(o.categoria) === area);
+    $('[data-conta]').textContent = `(${visibili.length})`;
+    if (!visibili.length) {
+      const li = document.createElement('li'); li.className = 'nota'; li.textContent = t.vuoto;
+      ul.replaceChildren(li);
+      return;
+    }
+    ul.replaceChildren(...visibili.map((o) => {
       const li = document.createElement('li');
       li.className = 'voce';
       li.innerHTML = `<span class="voce__colore"></span><div><span class="voce__titolo"></span><span class="voce__sez"></span></div>
         <div class="voce__azioni"><a class="link" target="_blank" rel="noopener">Vedi</a><button type="button" class="link" data-mod>Modifica</button><button type="button" class="link link--rosso" data-tog>Togli</button></div>`;
       $('.voce__colore', li).style.background = o.accento;
       $('.voce__titolo', li).textContent = o.titolo;
-      $('.voce__sez', li).textContent = NOMI[o.categoria] ?? o.categoria;
+      $('.voce__sez', li).textContent = area === 'opere' ? (NOMI[o.categoria] ?? o.categoria) : '';
       $<HTMLAnchorElement>('a', li).href = `/opere/${o.slug}`;
       $<HTMLAnchorElement>('a', li).setAttribute('aria-label', `Vedi “${o.titolo}” sul sito`);
       $('[data-mod]', li).addEventListener('click', () => apriModulo(o));
@@ -248,14 +309,29 @@ export function avviaGestione() {
     }));
   }
 
+  document.querySelectorAll<HTMLButtonElement>('[data-area]').forEach((b) => b.addEventListener('click', () => {
+    area = b.dataset.area as Area;
+    try { localStorage.setItem('bs-gestione-area', area); } catch {}
+    avviso.hidden = true;
+    mostraElenco();
+  }));
+
   // Modulo
   function apriModulo(o: Opera | null) {
     inModifica = o; fotoScelta = false;
+    areaModulo = o ? areaDi(o.categoria) : area;
+    const t = AREE[areaModulo];
     form.reset(); errModulo.textContent = '';
-    $('[data-titolo-modulo]').textContent = o ? `Modifica “${o.titolo}”` : 'Nuova opera';
+    $('[data-campo-sezione]').hidden = areaModulo !== 'opere';
+    $('[data-titolo-modulo]').textContent = o ? `Modifica “${o.titolo}”` : t.nuova;
     $('[data-pubblica]').textContent = o ? 'Salva le modifiche' : 'Pubblica sul sito';
     $('[data-etichetta-foto]').textContent = o ? 'Cambia la foto' : 'Scatta o scegli la foto';
-    $('[data-nota-foto]').textContent = o ? 'Se non la cambi, resta la foto di adesso.' : 'Fotografa il quadro dritto, di fronte, con buona luce. Poi lo ritagli qui sotto.';
+    $('[data-nota-foto]').textContent = o ? 'Se non la cambi, resta la foto di adesso.' : t.notaFoto;
+    $('[data-nota-ritaglio]').textContent = t.notaRitaglio;
+    $('[data-legenda-descr]').textContent = t.descr;
+    $<HTMLInputElement>('[name=titolo]', form).placeholder = t.titolo;
+    $<HTMLTextAreaElement>('[name=descrizione]', form).placeholder = t.descrEs;
+    $<HTMLInputElement>('[name=supporto]', form).placeholder = t.dettagliEs;
     $('[data-foto-vuota]').hidden = false; $('[data-ritaglio]').hidden = true;
     if (o) {
       const el = form.elements as any;
@@ -286,9 +362,12 @@ export function avviaGestione() {
     errModulo.textContent = '';
     const dati = new FormData(form);
     dati.delete('foto');
-    if (!inModifica && !fotoScelta) { errModulo.textContent = 'Aggiungi la foto dell’opera.'; return; }
-    if (!String(dati.get('titolo') ?? '').trim()) { errModulo.textContent = 'Scrivi un titolo per l’opera.'; return; }
-    if (!dati.get('categoria')) { errModulo.textContent = 'Scegli la sezione.'; return; }
+    const t = AREE[areaModulo];
+    // oggettistica e abbigliamento non hanno sezioni: la sezione è l'area stessa
+    if (areaModulo !== 'opere') dati.set('categoria', areaModulo);
+    if (!inModifica && !fotoScelta) { errModulo.textContent = `Aggiungi la foto ${t.cosa}.`; return; }
+    if (!String(dati.get('titolo') ?? '').trim()) { errModulo.textContent = `Scrivi un titolo ${t.cosa}.`; return; }
+    if (!dati.get('categoria')) { errModulo.textContent = 'Scegli la sezione dell’opera.'; return; }
     const btn = $<HTMLButtonElement>('[data-pubblica]');
     btn.disabled = true;
     try {
@@ -321,7 +400,7 @@ export function avviaGestione() {
   });
 
   async function togli(o: Opera) {
-    if (!confirm(`Togliere “${o.titolo}” dal sito?\n\nLa foto e i testi verranno cancellati dal sito. Se cambi idea dovrai ricaricarla.`)) return;
+    if (!confirm(`Togliere “${o.titolo}” dal sito?\n\nFoto e testi verranno cancellati dal sito. Se cambi idea dovrai ricaricare la foto.`)) return;
     try {
       esito('salva', o.titolo);
       await api(`opere/${encodeURIComponent(o.slug)}`, { method: 'DELETE' });
@@ -346,10 +425,10 @@ export function avviaGestione() {
     a.hidden = true;
     const testi = {
       salva: ['Salvataggio…', `Sto salvando “${titolo}”.`],
-      attesa: ['Salvata!', 'Il sito si sta aggiornando: di solito ci vogliono 1 o 2 minuti. Puoi aspettare qui o chiudere la pagina, va online comunque.'],
+      attesa: ['Salvataggio riuscito', 'Il sito si sta aggiornando: di solito ci vogliono 1 o 2 minuti. Puoi aspettare qui o chiudere la pagina, va online comunque.'],
       'attesa-tolta': ['Fatto', `“${titolo}” sta sparendo dal sito: 1 o 2 minuti. Puoi anche chiudere la pagina.`],
       online: ['È online!', `“${titolo}” è sul sito.`],
-      tolta: ['Tolta', `“${titolo}” non è più sul sito.`],
+      tolta: ['Fatto', `“${titolo}” non è più sul sito.`],
       lento: ['Quasi fatto', 'Il salvataggio è andato bene, ma il sito ci sta mettendo più del solito ad aggiornarsi. Ricontrolla tra qualche minuto.'],
     } as const;
     [h.textContent, p.textContent] = testi[stato];

@@ -1,7 +1,8 @@
 ---
-// GESTIONE OPERE — la pagina del titolare. Non è collegata dal sito e non va sui motori di ricerca.
-// Dal telefono: password una volta sola (resta 30 giorni), poi "Aggiungi un'opera": foto, ritaglio
-// col dito, titolo, sezione, due righe di testo, Pubblica. In 1–2 minuti l'opera è sul sito.
+// GESTIONE — la pagina del titolare. Non è collegata dal sito e non va sui motori di ricerca.
+// Dal telefono: password una volta sola (resta 30 giorni), poi sceglie cosa gestire (Opere, Oggettistica,
+// Abbigliamento) e "Aggiungi": foto, ritaglio col dito, titolo, (per le opere) sezione, due righe, Pubblica.
+// In 1–2 minuti è sul sito.
 // Il salvataggio vero lo fanno le API in src/pages/api/gestione (vedi src/lib/gestione.ts).
 import { categorie } from '../data/categorie';
 ---
@@ -12,14 +13,14 @@ import { categorie } from '../data/categorie';
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#efebe3" />
-  <title>Gestione opere · Benny Store</title>
+  <title>Gestione · Benny Store</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 </head>
 <body>
   <header class="testa">
     <p class="marchio">Benny Store</p>
-    <h1>Le tue opere</h1>
+    <h1>Gestione</h1>
     <button type="button" class="link" data-esci hidden>Esci</button>
   </header>
 
@@ -37,13 +38,19 @@ import { categorie } from '../data/categorie';
 
     <!-- 2. ELENCO -->
     <section data-vista="elenco" hidden>
+      <h2 class="etichetta etichetta--prima" id="aree-titolo">Cosa vuoi gestire?</h2>
+      <div class="aree" role="group" aria-labelledby="aree-titolo">
+        <button type="button" class="area" data-area="opere" aria-pressed="true"><span>Opere</span><small data-conta-area="opere"></small></button>
+        <button type="button" class="area" data-area="oggettistica" aria-pressed="false"><span>Oggettistica</span><small data-conta-area="oggettistica"></small></button>
+        <button type="button" class="area" data-area="abbigliamento" aria-pressed="false"><span>Abbigliamento</span><small data-conta-area="abbigliamento"></small></button>
+      </div>
       <button type="button" class="btn btn--grande" data-nuova>
-        <span aria-hidden="true">＋</span> Aggiungi un’opera
+        <span aria-hidden="true">＋</span> <span data-nuova-testo>Aggiungi un’opera</span>
       </button>
       <div class="avviso" data-avviso hidden role="status"></div>
       <h2 class="etichetta">Sul sito ora <span data-conta></span></h2>
       <ul class="elenco" data-elenco></ul>
-      <p class="nota">Le novità compaiono per prime nella collezione. Le ultime 5 opere d’arte caricate vanno anche nella sala d’ingresso, in cima al sito (oggettistica e abbigliamento no).</p>
+      <p class="nota" data-nota-elenco></p>
     </section>
 
     <!-- 3. MODULO -->
@@ -52,12 +59,12 @@ import { categorie } from '../data/categorie';
         <h2 data-titolo-modulo>Nuova opera</h2>
 
         <fieldset class="campo">
-          <legend>1 · La foto</legend>
+          <legend>La foto</legend>
           <div class="foto-vuota" data-foto-vuota>
             <label class="btn btn--grande btn--chiaro" for="foto">
               <span aria-hidden="true">📷</span> <span data-etichetta-foto>Scatta o scegli la foto</span>
             </label>
-            <p class="nota" data-nota-foto>Fotografa il quadro dritto, di fronte, con buona luce. Poi lo ritagli qui sotto.</p>
+            <p class="nota" data-nota-foto></p>
           </div>
           <input id="foto" class="sr-only" type="file" accept="image/*" data-foto />
           <div class="ritaglio" data-ritaglio hidden>
@@ -68,7 +75,7 @@ import { categorie } from '../data/categorie';
                 <span class="maniglia" data-m="sw"></span><span class="maniglia" data-m="se"></span>
               </div>
             </div>
-            <p class="nota">Trascina gli angoli per tenere solo il quadro, senza muro.</p>
+            <p class="nota" data-nota-ritaglio></p>
             <div class="riga">
               <button type="button" class="btn btn--chiaro" data-ruota>↻ Ruota</button>
               <button type="button" class="btn btn--chiaro" data-tutta>Tutta la foto</button>
@@ -78,27 +85,27 @@ import { categorie } from '../data/categorie';
         </fieldset>
 
         <fieldset class="campo">
-          <legend>2 · Il titolo</legend>
-          <input name="titolo" maxlength="80" required placeholder="Es. Ragazza con l’ombrello" aria-label="Titolo" />
+          <legend>Il titolo</legend>
+          <input name="titolo" maxlength="80" required aria-label="Titolo" />
         </fieldset>
 
-        <fieldset class="campo">
-          <legend>3 · La sezione</legend>
+        <fieldset class="campo" data-campo-sezione>
+          <legend>La sezione</legend>
           <div class="scelte">
-            {Object.entries(categorie).map(([k, c]) => (
+            {Object.entries(categorie).filter(([, c]) => c.tipo === 'arte').map(([k, c]) => (
               <label class="scelta"><input type="radio" name="categoria" value={k} required /><span>{c.nome}</span></label>
             ))}
           </div>
         </fieldset>
 
         <fieldset class="campo">
-          <legend>4 · Due righe sull’opera <span class="facoltativo">(facoltativo)</span></legend>
-          <textarea name="descrizione" rows="4" maxlength="600" placeholder="Cosa si vede, i colori, cosa la rende speciale." aria-label="Descrizione"></textarea>
+          <legend><span data-legenda-descr>Due righe</span> <span class="facoltativo">(facoltativo)</span></legend>
+          <textarea name="descrizione" rows="4" maxlength="600" aria-label="Descrizione"></textarea>
         </fieldset>
 
         <fieldset class="campo">
-          <legend>5 · Dettagli <span class="facoltativo">(facoltativo)</span></legend>
-          <input name="supporto" maxlength="140" placeholder="Es. Su tela, firmata · Taglie dalla S alla XL" aria-label="Dettagli" />
+          <legend>Dettagli <span class="facoltativo">(facoltativo)</span></legend>
+          <input name="supporto" maxlength="140" aria-label="Dettagli" />
           <p class="nota">Il prezzo non va sul sito: i clienti lo chiedono a te.</p>
         </fieldset>
 
@@ -172,6 +179,21 @@ import { categorie } from '../data/categorie';
     .avviso { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: #dcebe1; color: #173a27; font-weight: 600; }
     .avviso a { color: inherit; }
     .campo { border: 0; padding: 0; margin: 0; display: grid; gap: 10px; min-width: 0; }
+    /* i passi si numerano da soli: per oggettistica e abbigliamento la sezione non c'è */
+    [data-form-opera] { counter-reset: passo; }
+    .campo:not([hidden]) { counter-increment: passo; }
+    .campo legend::before { content: counter(passo) ' · '; }
+    .etichetta--prima { margin-top: 0; }
+    .aree { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .area {
+      display: grid; gap: 2px; place-items: center; min-height: 72px; padding: 8px 4px;
+      background: #fff; border: 1.5px solid var(--linea); border-radius: 14px; cursor: pointer;
+      font: 700 0.9375rem 'Montserrat', sans-serif; color: var(--inchiostro); -webkit-tap-highlight-color: transparent;
+    }
+    .area small { font-weight: 500; font-size: 0.8125rem; color: var(--grafite); }
+    .area[aria-pressed=true] { background: var(--inchiostro); border-color: var(--inchiostro); color: #fff; }
+    .area[aria-pressed=true] small { color: rgba(255,255,255,.75); }
+    .area:active { transform: scale(0.97); }
     .campo legend { padding: 0; margin-bottom: 10px; font-size: 1.0625rem; }
     .facoltativo { font-weight: 500; color: var(--grafite); }
     .scelte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
