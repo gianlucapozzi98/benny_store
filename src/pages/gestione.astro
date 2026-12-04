@@ -197,11 +197,11 @@ import { categorie } from '../data/opere';
     .maniglia[data-m=sw] { left: 0; bottom: 0; } .maniglia[data-m=se] { right: 0; bottom: 0; }
 
     .elenco { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-    .voce { display: grid; grid-template-columns: 12px 1fr auto; gap: 12px; align-items: center; background: #fff; border-radius: 12px; padding: 12px 8px 12px 14px; }
-    .voce__colore { width: 12px; align-self: stretch; border-radius: 6px; }
+    .voce { display: grid; grid-template-columns: 12px 1fr; column-gap: 12px; row-gap: 2px; align-items: center; background: #fff; border-radius: 12px; padding: 12px 8px 12px 14px; }
+    .voce__colore { width: 12px; align-self: stretch; border-radius: 6px; grid-row: span 2; }
     .voce__titolo { font-weight: 700; display: block; }
-    .voce__sez { font-size: 0.875rem; color: var(--grafite); }
-    .voce__azioni { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+    .voce__sez { display: block; font-size: 0.875rem; color: var(--grafite); }
+    .voce__azioni { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -8px; }
     .voce__azioni .link { font-size: 0.9375rem; min-height: 44px; }
     .voce__azioni .link--rosso { color: #a3141d; }
 

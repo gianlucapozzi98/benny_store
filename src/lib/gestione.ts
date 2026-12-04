@@ -23,8 +23,10 @@ const repo = () => env('GITHUB_REPO') ?? 'gianlucapozzi98/benny_store';
 const branch = () => env('GITHUB_BRANCH') ?? 'main';
 
 export class ErroreGestione extends Error {
-  constructor(public stato: number, messaggio: string) {
+  stato: number;
+  constructor(stato: number, messaggio: string) {
     super(messaggio);
+    this.stato = stato;
   }
 }
 

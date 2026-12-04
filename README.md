@@ -49,7 +49,7 @@ I link interni ("Collezione", "Lo spazio", "Visita") scorrono alla sezione senza
 | Telefono, email, indirizzo, P.IVA, ragione sociale, REA, PEC, orari | `src/data/sito.ts` — i campi `null` mostrano un segnaposto tratteggiato "da confermare" in footer, privacy e note legali |
 | Foto del negozio | `materiale/foto-originali/` → mappa nome originale → nome descrittivo in `scripts/prepara-foto.mjs`, poi `npm run foto` |
 | Ritaglio di un'opera (o una nuova opera da una foto) | `scripts/ritaglia-opere.mjs`: per ogni opera la foto e i 4 angoli del quadro in millesimi (alto-sx, alto-dx, basso-dx, basso-sx), poi `npm run opere` |
-| Titolo, sezione, supporto, descrizione, alt e ordine delle opere | array `voci` in `src/data/opere.ts` (l'ordine dà il numero da catalogo) |
+| Titolo, sezione, supporto, descrizione, alt e ordine delle opere | `src/data/opere.json` (l'ordine dà il numero da catalogo). Di solito lo modifica il titolare da `/gestione`, vedi sotto |
 | Le 5 opere della sala d'ingresso / le 3 dentro il manifesto | `inEvidenza` e `nelTesto` in `src/data/opere.ts` |
 | Sezioni della collezione (filtri) | `categorie` in `src/data/opere.ts` |
 | Foto e didascalie di "Lo spazio", reparti | `src/components/Spazio.astro` |
@@ -63,6 +63,31 @@ I link interni ("Collezione", "Lo spazio", "Visita") scorrono alla sezione senza
 Quando arrivano gli **orari veri**: inserirli in `negozio.orari`, sostituire il segnaposto in `Visita.astro`, aggiungere `openingHoursSpecification` al JSON-LD in `src/pages/index.astro`, una domanda FAQ sugli orari e, se si vuole, l'indicatore "aperto ora" in nav (oggi non esiste, perché non c'è un orario da calcolare).
 
 Quando arrivano **artista, titolo vero, tecnica, misure e prezzo** di un'opera: aggiungerli in `src/data/opere.ts` e nella scheda di `src/pages/opere/[slug].astro`, poi togliere la nota "Il titolo è nostro…" per quell'opera.
+
+## Il titolare carica le opere da solo: `/gestione`
+
+**Indirizzo:** https://bennystore.vercel.app/gestione. La pagina non è collegata dal sito ed è esclusa dai motori di ricerca.
+
+**Come si usa (dal telefono):**
+1. Inserisci la password. Su quel telefono resta valida per 30 giorni.
+2. Tocca **Aggiungi un'opera** e scatta o scegli la foto. Trascina gli angoli per tenere solo il quadro (c'è anche **Ruota**).
+3. Scrivi un titolo e scegli la sezione. Due righe di descrizione e i dettagli ("Su tela, firmata") sono facoltativi.
+4. Tocca **Pubblica sul sito**. La pagina aspetta e dice **È online!** quando l'opera compare, di solito in 1–2 minuti.
+
+Le opere nuove vanno in cima alla collezione. Dall'elenco si possono anche **Modificare** (testi o foto) o **Togliere**.
+
+**Come funziona:** la foto viene ritagliata e rimpicciolita nel telefono (max 2000 px, JPEG) e da lì si ricava anche il colore della "parete". Le API in `src/pages/api/gestione/` (logica in `src/lib/gestione.ts`) scrivono `src/assets/opere/<slug>.jpg` e `src/data/opere.json` su GitHub **in un solo commit** sul branch di produzione. Vercel ripubblica da solo. Il resto del sito resta statico: solo queste API girano come funzioni Vercel (`@astrojs/vercel`).
+
+**Da configurare una volta su Vercel** (Project → Settings → Environment Variables, ambiente *Production*, poi rifare il deploy):
+
+| Variabile | Valore |
+|---|---|
+| `GESTIONE_PASSWORD` | la password del titolare, almeno 8 caratteri. Cambiarla fa uscire tutti i telefoni |
+| `GITHUB_TOKEN` | token GitHub *fine-grained* con accesso **solo** a `benny_store`, permesso **Contents: Read and write**. Va rinnovato alla scadenza: quando è scaduto, la pagina lo dice |
+| `GITHUB_BRANCH` | facoltativa, predefinita `main` |
+| `GITHUB_REPO` | facoltativa, predefinita `gianlucapozzi98/benny_store` |
+
+Prima di modificare il codice in locale fai `git pull`: il titolare potrebbe aver aggiunto opere nel frattempo.
 
 ## Da chiedere al cliente
 
