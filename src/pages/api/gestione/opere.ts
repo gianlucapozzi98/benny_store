@@ -19,7 +19,10 @@ export const POST: APIRoute = (ctx) =>
     let slug = '';
     await salva((elenco) => {
       slug = creaSlug(campi.titolo, elenco);
-      const nuova = { slug, ...campi, accento: campi.accento || '#8a6f4d', alt: creaAlt(campi.titolo, campi.descrizione) };
+      const nuova = {
+        slug, ...campi, accento: campi.accento || '#8a6f4d', alt: creaAlt(campi.titolo, campi.descrizione),
+        aggiunta: new Date().toISOString(), // serve alla sala d'ingresso: le ultime arrivate vanno in vetrina
+      };
       return {
         elenco: [nuova, ...elenco],
         file: { [percorsoImmagine(slug)]: foto },

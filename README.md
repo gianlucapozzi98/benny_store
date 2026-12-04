@@ -50,7 +50,7 @@ I link interni ("Collezione", "Lo spazio", "Visita") scorrono alla sezione senza
 | Foto del negozio | `materiale/foto-originali/` → mappa nome originale → nome descrittivo in `scripts/prepara-foto.mjs`, poi `npm run foto` |
 | Ritaglio di un'opera (o una nuova opera da una foto) | `scripts/ritaglia-opere.mjs`: per ogni opera la foto e i 4 angoli del quadro in millesimi (alto-sx, alto-dx, basso-dx, basso-sx), poi `npm run opere` |
 | Titolo, sezione, supporto, descrizione, alt e ordine delle opere | `src/data/opere.json` (l'ordine dà il numero da catalogo). Di solito lo modifica il titolare da `/gestione`, vedi sotto |
-| Le 5 opere della sala d'ingresso / le 3 dentro il manifesto | `inEvidenza` e `nelTesto` in `src/data/opere.ts` |
+| Le 5 opere della sala d'ingresso / le 3 dentro il manifesto | `inEvidenza` e `nelTesto` in `src/data/opere.ts`. Nella sala vanno prima le ultime caricate da `/gestione` (campo `aggiunta`), poi quelle scelte da noi |
 | Sezioni della collezione (filtri) | `categorie` in `src/data/opere.ts` |
 | Foto e didascalie di "Lo spazio", reparti | `src/components/Spazio.astro` |
 | Allestimento di Natale (neve e lucine nella sala e nel footer, cartellini "Idea regalo", testi delle feste) | `natale` in `src/data/sito.ts`: **mettere `false` dopo l'Epifania** e rifare il push. Neve: `src/components/Neve.astro` |
@@ -74,7 +74,7 @@ Quando arrivano **artista, titolo vero, tecnica, misure e prezzo** di un'opera: 
 3. Scrivi un titolo e scegli la sezione. Due righe di descrizione e i dettagli ("Su tela, firmata") sono facoltativi.
 4. Tocca **Pubblica sul sito**. La pagina aspetta e dice **È online!** quando l'opera compare, di solito in 1–2 minuti.
 
-Le opere nuove vanno in cima alla collezione. Dall'elenco si possono anche **Modificare** (testi o foto) o **Togliere**.
+Le opere nuove vanno in cima alla collezione, e le ultime 5 caricate anche nella sala d'ingresso (completate da quelle scelte da noi finché non sono 5). Dall'elenco si possono anche **Modificare** (testi o foto) o **Togliere**.
 
 **Come funziona:** la foto viene ritagliata e rimpicciolita nel telefono (max 2000 px, JPEG) e da lì si ricava anche il colore della "parete". Le API in `src/pages/api/gestione/` (logica in `src/lib/gestione.ts`) scrivono `src/assets/opere/<slug>.jpg` e `src/data/opere.json` su GitHub **in un solo commit** sul branch di produzione. Vercel ripubblica da solo. Il resto del sito resta statico: solo queste API girano come funzioni Vercel (`@astrojs/vercel`).
 

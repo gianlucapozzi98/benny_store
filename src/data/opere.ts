@@ -25,6 +25,8 @@ export type Voce = {
   alt: string;
   /** colore dominante dell'opera, per la "parete" dietro */
   accento: string;
+  /** quando il titolare l'ha caricata da /gestione (ISO); le prime quindici non ce l'hanno */
+  aggiunta?: string;
 };
 
 const voci = elenco as Voce[];
@@ -71,8 +73,18 @@ function scegli(slug: string[], quante: number, escluse: Opera[] = []) {
   return scelte.slice(0, quante);
 }
 
-/** Le cinque opere della sala d'ingresso */
-export const inEvidenza = scegli(['ombrello-rosso', 'ritratto-in-giallo', 'manifesti-strappati', 'sguardo-in-alto', 'cupola-e-simboli'], 5);
+/** Le opere caricate dal titolare, dalla più recente */
+const nuoveArrivate = opere
+  .filter((o) => o.aggiunta)
+  .sort((a, b) => b.aggiunta!.localeCompare(a.aggiunta!))
+  .map((o) => o.slug);
+
+/** Le cinque opere della sala d'ingresso: prima le ultime caricate da /gestione,
+ *  poi (finché non bastano) quelle scelte da noi. Così la sala è sempre aggiornata. */
+export const inEvidenza = scegli(
+  [...nuoveArrivate, 'ombrello-rosso', 'ritratto-in-giallo', 'manifesti-strappati', 'sguardo-in-alto', 'cupola-e-simboli'],
+  5,
+);
 
 /** Le tre opere che compaiono dentro le parole del manifesto */
 export const nelTesto = scegli(['gocce', 'il-chitarrista', 'volto-rosa'], 3, inEvidenza);
