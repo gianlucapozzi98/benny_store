@@ -21,7 +21,7 @@ npm run opere      # ritaglia e raddrizza le opere dagli originali → src/asset
 npm run icone      # rigenera og.jpg, favicon e manifest in public/
 ```
 
-Il sito è pubblicato su `https://bennystore.vercel.app` (valore predefinito di canonical, sitemap, robots e Open Graph). Con un dominio proprio: `SITE_URL=https://www.dominio.it npm run build`, o la variabile `SITE_URL` nelle impostazioni del progetto Vercel.
+Il sito è pubblicato su `https://www.bennystore.it`, che è anche il valore predefinito di canonical, sitemap, robots e Open Graph. `bennystore.it` senza www reindirizza lì: l'impostazione è nella sezione Domains di Vercel. Per cambiare indirizzo si usa la variabile `SITE_URL`.
 
 `vercel.json` attiva `cleanUrls`: la build produce `privacy.html`, `opere/gocce.html`…, e Vercel li serve come `/privacy`, `/opere/gocce`. Senza, quei link danno 404.
 
@@ -66,7 +66,7 @@ Quando arrivano **artista, titolo vero, tecnica, misure e prezzo** di un'opera: 
 
 ## Il titolare carica le opere da solo: `/gestione`
 
-**Indirizzo:** https://bennystore.vercel.app/gestione. La pagina non è collegata dal sito ed è esclusa dai motori di ricerca.
+**Indirizzo:** https://www.bennystore.it/gestione. La pagina non è collegata dal sito ed è esclusa dai motori di ricerca.
 
 **Come si usa (dal telefono):**
 1. Inserisci la password. Su quel telefono resta valida per 30 giorni.
@@ -102,7 +102,7 @@ Prima di modificare il codice in locale fai `git pull`: il titolare potrebbe ave
 - **Autorizzazione all'uso delle foto**, in particolare quelle con **persone di spalle**: `negozio-sala-pilastro` (usata in "Dentro il negozio" e nell'immagine social), `negozio-visitatore-*` (non usate).
 - Logo in alta risoluzione o vettoriale (l'indaco #3D40C4 è stimato da una foto sfocata del biglietto).
 - La sala al buio gli piace o preferisce un sito chiaro?
-- **Dominio** proprio (oggi bennystore.vercel.app; www o senza) e fornitore email (servono anche per la privacy). Hosting: Vercel.
+- ~~Dominio~~ fatto: www.bennystore.it. Resta da scegliere il fornitore email (servono anche per la privacy). Hosting: Vercel.
 - Foto in più che mancano: oggettistica e regali in primo piano, vetrina/insegna esterna, una foto orizzontale per i social.
 
 ## Testi legali: sono bozze da validare
@@ -131,7 +131,7 @@ Tutte e tre le pagine mostrano in alto il riquadro "Bozza da validare" (togliere
 | 11 | Meta description ≤ 155 con CTA | 135 caratteri | Build |
 | 12 | Open Graph 1200×630 | `public/og.jpg`, foto vera della sala | File (contiene una persona di spalle: vedi autorizzazioni) |
 | 13 | Favicon completa | SVG, ICO 32, apple-touch 180, 192/512, maskable, manifest | `public/` |
-| 14 | Canonical e redirect | Canonical su ogni pagina (bennystore.vercel.app). `vercel.json` con `cleanUrls` (prima `/privacy`, `/termini`, `/accessibilita` davano 404 su Vercel). Su Vercel http→https è automatico; con un dominio proprio impostare il redirect www/non-www nelle impostazioni Domains di Vercel (`public/_redirects` vale solo per Netlify/Cloudflare) | Da fare all'hosting |
+| 14 | Canonical e redirect | Canonical su ogni pagina (www.bennystore.it). Su Vercel http→https è automatico; `bennystore.it` → `www.bennystore.it` con 308 (impostazione Domains di Vercel) | Fatto |
 | 15 | robots.txt | Generato con link alla sitemap | `/robots.txt` |
 | 16 | sitemap.xml | Home + 15 pagine d'opera + 3 pagine legali | `/sitemap.xml` |
 | 17 | 404 | "Questa parete è vuota", link a home e Chiamaci, `noindex` | Risponde 404 in preview |
