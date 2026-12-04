@@ -51,7 +51,7 @@ I link interni ("Collezione", "Lo spazio", "Visita") scorrono alla sezione senza
 | Ritaglio di un'opera (o una nuova opera da una foto) | `scripts/ritaglia-opere.mjs`: per ogni opera la foto e i 4 angoli del quadro in millesimi (alto-sx, alto-dx, basso-dx, basso-sx), poi `npm run opere` |
 | Titolo, sezione, supporto, descrizione, alt e ordine delle opere | `src/data/opere.json` (l'ordine dà il numero da catalogo). Di solito lo modifica il titolare da `/gestione`, vedi sotto |
 | Le 5 opere della sala d'ingresso / le 3 dentro il manifesto | `inEvidenza` e `nelTesto` in `src/data/opere.ts`. Nella sala vanno prima le ultime caricate da `/gestione` (campo `aggiunta`), poi quelle scelte da noi |
-| Sezioni della collezione (filtri) | `categorie` in `src/data/opere.ts` |
+| Sezioni della collezione (filtri) | `src/data/categorie.ts`. `tipo: 'arte'` (Pop, Grafiche, Materico, Classico) o `tipo: 'negozio'` (Oggettistica, Abbigliamento): gli articoli del negozio hanno testi da negozio (taglie, disponibilità) e non vanno nella sala d'ingresso né nel manifesto. Un filtro senza articoli non si mostra |
 | Foto e didascalie di "Lo spazio", reparti | `src/components/Spazio.astro` |
 | Allestimento di Natale (neve e lucine nella sala e nel footer, cartellini "Idea regalo", testi delle feste) | `natale` in `src/data/sito.ts`: **mettere `false` dopo l'Epifania** e rifare il push. Neve: `src/components/Neve.astro` |
 | Nome e storia del titolare (sezione "Chi sono") | `titolare` in `src/data/sito.ts` (`storia` = elenco di paragrafi in prima persona; oggi sono **testi provvisori** generici, da sostituire con la storia vera). Il nome compare solo se non è `null`. Foto e impaginazione: `src/components/Titolare.astro` |

@@ -3,7 +3,7 @@
 // Dal telefono: password una volta sola (resta 30 giorni), poi "Aggiungi un'opera": foto, ritaglio
 // col dito, titolo, sezione, due righe di testo, Pubblica. In 1–2 minuti l'opera è sul sito.
 // Il salvataggio vero lo fanno le API in src/pages/api/gestione (vedi src/lib/gestione.ts).
-import { categorie } from '../data/opere';
+import { categorie } from '../data/categorie';
 ---
 <!doctype html>
 <html lang="it">
@@ -43,7 +43,7 @@ import { categorie } from '../data/opere';
       <div class="avviso" data-avviso hidden role="status"></div>
       <h2 class="etichetta">Sul sito ora <span data-conta></span></h2>
       <ul class="elenco" data-elenco></ul>
-      <p class="nota">Le opere nuove compaiono per prime nella collezione. Le ultime 5 caricate vanno anche nella sala d’ingresso, in cima al sito.</p>
+      <p class="nota">Le novità compaiono per prime nella collezione. Le ultime 5 opere d’arte caricate vanno anche nella sala d’ingresso, in cima al sito (oggettistica e abbigliamento no).</p>
     </section>
 
     <!-- 3. MODULO -->
@@ -98,7 +98,7 @@ import { categorie } from '../data/opere';
 
         <fieldset class="campo">
           <legend>5 · Dettagli <span class="facoltativo">(facoltativo)</span></legend>
-          <input name="supporto" maxlength="140" placeholder="Es. Su tela, firmata · Grafica numerata 12/50" aria-label="Dettagli" />
+          <input name="supporto" maxlength="140" placeholder="Es. Su tela, firmata · Taglie dalla S alla XL" aria-label="Dettagli" />
           <p class="nota">Il prezzo non va sul sito: i clienti lo chiedono a te.</p>
         </fieldset>
 
