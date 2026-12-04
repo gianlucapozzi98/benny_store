@@ -214,7 +214,7 @@ const AREE: Record<Area, {
     notaRitaglio: 'Trascina gli angoli per tenere solo l’oggetto.',
     titolo: 'Es. Vaso in ceramica blu', descr: 'Due righe sull’oggetto', descrEs: 'Materiale, colori, a chi regalarlo.',
     dettagliEs: 'Es. Ceramica fatta a mano · Alto 25 cm',
-    notaElenco: 'Gli oggetti compaiono nella collezione del sito, nella sezione Oggettistica.',
+    notaElenco: 'Gli oggetti compaiono nella pagina Oggettistica del sito (dal menu in alto).',
   },
   abbigliamento: {
     aggiungi: 'Aggiungi un capo', nuova: 'Nuovo capo', vuoto: 'Nessun capo ancora: aggiungi il primo.', cosa: 'del capo',
@@ -222,7 +222,7 @@ const AREE: Record<Area, {
     notaRitaglio: 'Trascina gli angoli per tenere solo il capo.',
     titolo: 'Es. Felpa con cappuccio rossa', descr: 'Due righe sul capo', descrEs: 'Tessuto, vestibilità, colori disponibili.',
     dettagliEs: 'Es. Taglie dalla S alla XL · 100% cotone',
-    notaElenco: 'I capi compaiono nella collezione del sito, nella sezione Abbigliamento.',
+    notaElenco: 'I capi compaiono nella pagina Abbigliamento del sito (dal menu in alto).',
   },
 };
 

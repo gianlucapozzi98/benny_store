@@ -3,18 +3,21 @@
 // Il numero da catalogo è gigante; si passa alla precedente/successiva anche con le frecce della tastiera.
 import Base from '../../layouts/Base.astro';
 import { Picture, getImage } from 'astro:assets';
-import { opere, categorie } from '../../data/opere';
+import { opere, categorie, delReparto } from '../../data/opere';
 import { negozio, mailto, natale } from '../../data/sito';
 
 export function getStaticPaths() {
-  return opere.map((o, i) => ({ params: { slug: o.slug }, props: { i } }));
+  return opere.map((o) => ({ params: { slug: o.slug }, props: { o } }));
 }
-const { i } = Astro.props;
-const n = opere.length;
-const o = opere[i];
-const prec = opere[(i - 1 + n) % n];
-const succ = opere[(i + 1) % n];
+const { o } = Astro.props;
+// precedente e successiva restano nello stesso reparto: le opere con le opere, i capi con i capi
+const vicini = delReparto(o);
+const i = vicini.indexOf(o);
+const n = vicini.length;
+const prec = vicini[(i - 1 + n) % n];
+const succ = vicini[(i + 1) % n];
 const cat = categorie[o.categoria].nome;
+const torna = o.arte ? { href: '/#collezione', testo: 'La collezione' } : { href: `/${o.categoria}`, testo: cat };
 const social = await getImage({ src: o.img, width: 1200, format: 'jpg' });
 // Opere d'arte e articoli del negozio (oggettistica, abbigliamento) hanno testi diversi
 const daChiedere = o.arte
@@ -50,7 +53,7 @@ const ld = {
     addEventListener('pagereveal', function (e) {
       if (!e.viewTransition) return;
       var da = window.navigation && navigation.activation && navigation.activation.from;
-      if (!da || new URL(da.url).pathname !== '/') return;
+      if (!da || !/^\/(oggettistica|abbigliamento)?$/.test(new URL(da.url).pathname)) return;
       var f = document.querySelector('[data-quadro-pagina]');
       if (!f) return;
       f.style.viewTransitionName = 'opera-attiva';
@@ -73,7 +76,7 @@ const ld = {
     </div>
 
     <div class="opera__scheda">
-      <a class="opera__torna sottolinea" href="/#collezione"><span aria-hidden="true">←</span> La collezione</a>
+      <a class="opera__torna sottolinea" href={torna.href}><span aria-hidden="true">←</span> {torna.testo}</a>
 
       <div class="opera__testa" data-entra>
         <p class="opera__num" aria-label={`${o.arte ? 'Opera' : 'Pezzo'} ${Number(o.numero)} di ${n}`}>{o.numero}<span>/ {String(n).padStart(2, '0')}</span></p>
@@ -93,7 +96,8 @@ const ld = {
         </div>
       </div>
 
-      <nav class="opera__nav" aria-label="Altre opere">
+      {n > 1 && (
+      <nav class="opera__nav" aria-label={o.arte ? 'Altre opere' : `Altro in ${cat}`}>
         <a class="opera__vai" href={`/opere/${prec.slug}`} rel="prev" data-prec>
           <span class="etichetta"><span aria-hidden="true">←</span> Precedente</span>
           <span class="opera__vai-titolo">{prec.titolo}</span>
@@ -106,6 +110,7 @@ const ld = {
           </span>
         </a>
       </nav>
+      )}
     </div>
   </article>
 </Base>

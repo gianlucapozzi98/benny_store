@@ -7,7 +7,7 @@ import Spazio from '../components/Spazio.astro';
 import Titolare from '../components/Titolare.astro';
 import Visita from '../components/Visita.astro';
 import { negozio } from '../data/sito';
-import { opere } from '../data/opere';
+import { soloArte } from '../data/opere';
 
 const ld = {
   '@context': 'https://schema.org',
@@ -29,7 +29,7 @@ const ld = {
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'La collezione',
-    itemListElement: opere.map((o) => ({ '@type': 'VisualArtwork', name: o.titolo, url: new URL(`/opere/${o.slug}`, Astro.site).href })),
+    itemListElement: soloArte.map((o) => ({ '@type': 'VisualArtwork', name: o.titolo, url: new URL(`/opere/${o.slug}`, Astro.site).href })),
   },
 };
 ---
