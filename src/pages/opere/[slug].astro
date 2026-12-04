@@ -71,10 +71,10 @@ const ld = {
         <p class="opera__num" aria-label={`Opera ${Number(o.numero)} di ${n}`}>{o.numero}<span>/ {String(n).padStart(2, '0')}</span></p>
         <p class="etichetta opera__cat">{cat}</p>
         <h1 class="opera__titolo">{o.titolo}</h1>
-        <p class="opera__supporto">{o.supporto}</p>
+        {o.supporto && <p class="opera__supporto">{o.supporto}</p>}
       </div>
 
-      <p class="opera__descr" data-entra>{o.descrizione}</p>
+      {o.descrizione && <p class="opera__descr" data-entra>{o.descrizione}</p>}
 
       <div class="opera__chiedi" data-entra>
         {natale && <p class="opera__natale"><span class="cartellino-ombra"><span class="cartellino cartellino--rosso">Idea regalo</span></span> A Natale un'opera è il regalo che resta appeso.</p>}

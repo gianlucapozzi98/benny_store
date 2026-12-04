@@ -4,7 +4,7 @@
 // Scrive src/assets/opere/<slug>.jpg e src/data/opere-colori.json (colore dominante di ogni opera).
 // Uso: npm run opere
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const SRC = 'materiale/foto-originali';
 const OUT = 'src/assets/opere';
@@ -111,3 +111,7 @@ for (const [slug, [file, angoli]] of Object.entries(OPERE)) {
   console.log(slug.padEnd(22), `${info.width}x${info.height}`.padEnd(10), colore, Math.round(info.size / 1024) + ' KB');
 }
 await writeFile('src/data/opere-colori.json', JSON.stringify(colori, null, 2) + '\n');
+// aggiorna anche il colore in opere.json (l'elenco che usa il sito)
+const elenco = JSON.parse(await readFile('src/data/opere.json', 'utf8'));
+for (const o of elenco) if (colori[o.slug]) o.accento = colori[o.slug].accento;
+await writeFile('src/data/opere.json', JSON.stringify(elenco, null, 2) + '\n');
