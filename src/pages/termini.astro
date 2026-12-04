@@ -9,7 +9,7 @@ const m = (t: string) => `<span class="da-confermare">${t}</span>`;
     {negozio.nome} — <Fragment set:html={negozio.ragioneSociale ?? m('ragione sociale e forma giuridica da confermare')} /><br />
     Sede: {negozio.indirizzo.via}, {negozio.indirizzo.citta} ({negozio.indirizzo.provincia})<br />
     P.IVA {negozio.piva} · C.F. <Fragment set:html={negozio.codiceFiscale ?? m('da confermare')} /> · REA <Fragment set:html={negozio.rea ?? m('da confermare')} /><br />
-    PEC <Fragment set:html={negozio.pec ?? m('da confermare')} /> · Email <a href={`mailto:${negozio.email}`}>{negozio.email}</a> · Tel. <a href={negozio.telefono.href}>{negozio.telefono.vista}</a>
+    PEC <Fragment set:html={negozio.pec ?? m('da confermare')} /> · Email <a href={`mailto:${negozio.email}`}>{negozio.email}</a> · Cell. <a href={negozio.telefono.href}>{negozio.telefono.vista}</a> · Tel. <a href={negozio.telefonoFisso.href}>{negozio.telefonoFisso.vista}</a>
   </p>
 
   <h2>A cosa serve questo sito</h2>

@@ -11,7 +11,7 @@ const m = (t: string) => `<span class="da-confermare">${t}</span>`;
     <Fragment set:html={negozio.ragioneSociale ?? m('Ragione sociale e forma giuridica: da confermare')} /><br />
     {negozio.indirizzo.via}, {negozio.indirizzo.citta} ({negozio.indirizzo.provincia})<br />
     P.IVA {negozio.piva}<br />
-    Email: <a href={`mailto:${negozio.email}`}>{negozio.email}</a> · Telefono: <a href={negozio.telefono.href}>{negozio.telefono.vista}</a><br />
+    Email: <a href={`mailto:${negozio.email}`}>{negozio.email}</a> · Cellulare: <a href={negozio.telefono.href}>{negozio.telefono.vista}</a> · Telefono: <a href={negozio.telefonoFisso.href}>{negozio.telefonoFisso.vista}</a><br />
     PEC: <Fragment set:html={negozio.pec ?? m('da confermare')} />
   </p>
 

@@ -27,7 +27,8 @@ const manca = 'da confermare';
     </div>
     <div>
       <h2 class="etichetta">Contatti</h2>
-      <p><a class="link" href={negozio.telefono.href}>{negozio.telefono.vista}</a><br />
+      <p><a class="link" href={negozio.telefono.href}>{negozio.telefono.vista}</a> <span class="sr-only">(cellulare)</span><br />
+        <a class="link" href={negozio.telefonoFisso.href}>{negozio.telefonoFisso.vista}</a> <span class="sr-only">(telefono)</span><br />
         <a class="link" href={`mailto:${negozio.email}`}>{negozio.email}</a></p>
     </div>
     <div>

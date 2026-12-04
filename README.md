@@ -21,7 +21,7 @@ npm run opere      # ritaglia e raddrizza le opere dagli originali → src/asset
 npm run icone      # rigenera og.jpg, favicon e manifest in public/
 ```
 
-Il sito è pubblicato su `https://bennystore.vercel.app` (valore predefinito di canonical, sitemap, robots e Open Graph). Con un dominio proprio: `SITE_URL=https://www.dominio.it npm run build`, o la variabile `SITE_URL` nelle impostazioni del progetto Vercel.
+Il sito è pubblicato su `https://www.bennystore.it`, che è anche il valore predefinito di canonical, sitemap, robots e Open Graph. `bennystore.it` senza www reindirizza lì: l'impostazione è nella sezione Domains di Vercel. Per cambiare indirizzo si usa la variabile `SITE_URL`.
 
 `vercel.json` attiva `cleanUrls`: la build produce `privacy.html`, `opere/gocce.html`…, e Vercel li serve come `/privacy`, `/opere/gocce`. Senza, quei link danno 404.
 
@@ -49,8 +49,8 @@ I link interni ("Collezione", "Lo spazio", "Visita") scorrono alla sezione senza
 | Telefono, email, indirizzo, P.IVA, ragione sociale, REA, PEC, orari | `src/data/sito.ts` — i campi `null` mostrano un segnaposto tratteggiato "da confermare" in footer, privacy e note legali |
 | Foto del negozio | `materiale/foto-originali/` → mappa nome originale → nome descrittivo in `scripts/prepara-foto.mjs`, poi `npm run foto` |
 | Ritaglio di un'opera (o una nuova opera da una foto) | `scripts/ritaglia-opere.mjs`: per ogni opera la foto e i 4 angoli del quadro in millesimi (alto-sx, alto-dx, basso-dx, basso-sx), poi `npm run opere` |
-| Titolo, sezione, supporto, descrizione, alt e ordine delle opere | array `voci` in `src/data/opere.ts` (l'ordine dà il numero da catalogo) |
-| Le 5 opere della sala d'ingresso / le 3 dentro il manifesto | `inEvidenza` e `nelTesto` in `src/data/opere.ts` |
+| Titolo, sezione, supporto, descrizione, alt e ordine delle opere | `src/data/opere.json` (l'ordine dà il numero da catalogo). Di solito lo modifica il titolare da `/gestione`, vedi sotto |
+| Le 5 opere della sala d'ingresso / le 3 dentro il manifesto | `inEvidenza` e `nelTesto` in `src/data/opere.ts`. Nella sala vanno prima le ultime caricate da `/gestione` (campo `aggiunta`), poi quelle scelte da noi |
 | Sezioni della collezione (filtri) | `categorie` in `src/data/opere.ts` |
 | Foto e didascalie di "Lo spazio", reparti | `src/components/Spazio.astro` |
 | Allestimento di Natale (neve e lucine nella sala e nel footer, cartellini "Idea regalo", testi delle feste) | `natale` in `src/data/sito.ts`: **mettere `false` dopo l'Epifania** e rifare il push. Neve: `src/components/Neve.astro` |
@@ -63,6 +63,31 @@ I link interni ("Collezione", "Lo spazio", "Visita") scorrono alla sezione senza
 Quando arrivano gli **orari veri**: inserirli in `negozio.orari`, sostituire il segnaposto in `Visita.astro`, aggiungere `openingHoursSpecification` al JSON-LD in `src/pages/index.astro`, una domanda FAQ sugli orari e, se si vuole, l'indicatore "aperto ora" in nav (oggi non esiste, perché non c'è un orario da calcolare).
 
 Quando arrivano **artista, titolo vero, tecnica, misure e prezzo** di un'opera: aggiungerli in `src/data/opere.ts` e nella scheda di `src/pages/opere/[slug].astro`, poi togliere la nota "Il titolo è nostro…" per quell'opera.
+
+## Il titolare carica le opere da solo: `/gestione`
+
+**Indirizzo:** https://www.bennystore.it/gestione. La pagina non è collegata dal sito ed è esclusa dai motori di ricerca.
+
+**Come si usa (dal telefono):**
+1. Inserisci la password. Su quel telefono resta valida per 30 giorni.
+2. Tocca **Aggiungi un'opera** e scatta o scegli la foto. Trascina gli angoli per tenere solo il quadro (c'è anche **Ruota**).
+3. Scrivi un titolo e scegli la sezione. Due righe di descrizione e i dettagli ("Su tela, firmata") sono facoltativi.
+4. Tocca **Pubblica sul sito**. La pagina aspetta e dice **È online!** quando l'opera compare, di solito in 1–2 minuti.
+
+Le opere nuove vanno in cima alla collezione, e le ultime 5 caricate anche nella sala d'ingresso (completate da quelle scelte da noi finché non sono 5). Dall'elenco si possono anche **Modificare** (testi o foto) o **Togliere**.
+
+**Come funziona:** la foto viene ritagliata e rimpicciolita nel telefono (max 2000 px, JPEG) e da lì si ricava anche il colore della "parete". Le API in `src/pages/api/gestione/` (logica in `src/lib/gestione.ts`) scrivono `src/assets/opere/<slug>.jpg` e `src/data/opere.json` su GitHub **in un solo commit** sul branch di produzione. Vercel ripubblica da solo. Il resto del sito resta statico: solo queste API girano come funzioni Vercel (`@astrojs/vercel`).
+
+**Da configurare una volta su Vercel** (Project → Settings → Environment Variables, ambiente *Production*, poi rifare il deploy):
+
+| Variabile | Valore |
+|---|---|
+| `GESTIONE_PASSWORD` | la password del titolare, almeno 8 caratteri. Cambiarla fa uscire tutti i telefoni |
+| `GITHUB_TOKEN` | token GitHub *fine-grained* con accesso **solo** a `benny_store`, permesso **Contents: Read and write**. Va rinnovato alla scadenza: quando è scaduto, la pagina lo dice |
+| `GITHUB_BRANCH` | facoltativa, predefinita `main` |
+| `GITHUB_REPO` | facoltativa, predefinita `gianlucapozzi98/benny_store` |
+
+Prima di modificare il codice in locale fai `git pull`: il titolare potrebbe aver aggiunto opere nel frattempo.
 
 ## Da chiedere al cliente
 
@@ -77,7 +102,7 @@ Quando arrivano **artista, titolo vero, tecnica, misure e prezzo** di un'opera: 
 - **Autorizzazione all'uso delle foto**, in particolare quelle con **persone di spalle**: `negozio-sala-pilastro` (usata in "Dentro il negozio" e nell'immagine social), `negozio-visitatore-*` (non usate).
 - Logo in alta risoluzione o vettoriale (l'indaco #3D40C4 è stimato da una foto sfocata del biglietto).
 - La sala al buio gli piace o preferisce un sito chiaro?
-- **Dominio** proprio (oggi bennystore.vercel.app; www o senza) e fornitore email (servono anche per la privacy). Hosting: Vercel.
+- ~~Dominio~~ fatto: www.bennystore.it. Resta da scegliere il fornitore email (servono anche per la privacy). Hosting: Vercel.
 - Foto in più che mancano: oggettistica e regali in primo piano, vetrina/insegna esterna, una foto orizzontale per i social.
 
 ## Testi legali: sono bozze da validare
@@ -106,7 +131,7 @@ Tutte e tre le pagine mostrano in alto il riquadro "Bozza da validare" (togliere
 | 11 | Meta description ≤ 155 con CTA | 135 caratteri | Build |
 | 12 | Open Graph 1200×630 | `public/og.jpg`, foto vera della sala | File (contiene una persona di spalle: vedi autorizzazioni) |
 | 13 | Favicon completa | SVG, ICO 32, apple-touch 180, 192/512, maskable, manifest | `public/` |
-| 14 | Canonical e redirect | Canonical su ogni pagina (bennystore.vercel.app). `vercel.json` con `cleanUrls` (prima `/privacy`, `/termini`, `/accessibilita` davano 404 su Vercel). Su Vercel http→https è automatico; con un dominio proprio impostare il redirect www/non-www nelle impostazioni Domains di Vercel (`public/_redirects` vale solo per Netlify/Cloudflare) | Da fare all'hosting |
+| 14 | Canonical e redirect | Canonical su ogni pagina (www.bennystore.it). Su Vercel http→https è automatico; `bennystore.it` → `www.bennystore.it` con 308 (impostazione Domains di Vercel) | Fatto |
 | 15 | robots.txt | Generato con link alla sitemap | `/robots.txt` |
 | 16 | sitemap.xml | Home + 15 pagine d'opera + 3 pagine legali | `/sitemap.xml` |
 | 17 | 404 | "Questa parete è vuota", link a home e Chiamaci, `noindex` | Risponde 404 in preview |

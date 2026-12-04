@@ -1,11 +1,10 @@
-// Le opere della galleria. Le immagini sono i quadri ritagliati e raddrizzati dalle foto originali
-// (scripts/ritaglia-opere.mjs → src/assets/opere). I colori vengono dallo stesso script.
+// Le opere della galleria. L'elenco sta in opere.json, le immagini in src/assets/opere/<slug>.jpg.
+// Il titolare aggiunge, modifica e toglie le opere dalla pagina /gestione: ogni salvataggio
+// aggiorna questi due posti su GitHub e Vercel ripubblica il sito da solo (1–2 minuti).
 //
-// I titoli sono DESCRITTIVI, scelti da noi per riconoscere le opere: non sono i titoli d'autore.
-// Artista, titolo vero, tecnica esatta, misure, anno, tiratura e prezzo NON sono qui: il cliente
-// non li ha forniti. Le firme e le numerazioni visibili restano nelle immagini, non vengono trascritte.
+// Le prime quindici opere hanno titoli DESCRITTIVI scelti da noi, non i titoli d'autore.
 import type { ImageMetadata } from 'astro';
-import colori from './opere-colori.json';
+import elenco from './opere.json';
 
 export type Categoria = 'pop' | 'grafiche' | 'materico' | 'classico';
 
@@ -16,108 +15,21 @@ export const categorie: Record<Categoria, { nome: string; breve: string }> = {
   classico: { nome: 'Classico e figurativo', breve: 'Classico' },
 };
 
-type Voce = {
-  slug: keyof typeof colori;
+export type Voce = {
+  slug: string;
   titolo: string;
   categoria: Categoria;
-  /** Solo ciò che si vede nella foto (supporto, firma, numerazione), mai dati inventati. */
+  /** Solo ciò che si vede nella foto o che dice il titolare (supporto, firma, numerazione). */
   supporto: string;
   descrizione: string;
   alt: string;
+  /** colore dominante dell'opera, per la "parete" dietro */
+  accento: string;
+  /** quando il titolare l'ha caricata da /gestione (ISO); le prime quindici non ce l'hanno */
+  aggiunta?: string;
 };
 
-const voci: Voce[] = [
-  {
-    slug: 'ombrello-rosso', titolo: "L'ombrello rosso", categoria: 'grafiche',
-    supporto: 'Stampa su carta, firmata e numerata',
-    descrizione: "Due figure senza volto si stringono sotto un ombrello rosso, in una stanza dal pavimento a scacchi che si apre su un tramonto. Un sogno surreale, lucido e silenzioso.",
-    alt: 'Stampa surreale: due figure abbracciate sotto un ombrello rosso, in una stanza con pavimento a scacchi aperta su un tramonto',
-  },
-  {
-    slug: 'ritratto-in-giallo', titolo: 'Ritratto in giallo', categoria: 'pop',
-    supporto: 'Su tela, con inserti di resina colorata',
-    descrizione: 'Un ritratto pop dai toni arancio e fucsia su un giallo pieno. I frammenti di resina verde e blu brillano come vetro e cambiano con la luce.',
-    alt: 'Ritratto pop di una donna dai toni arancio e fucsia su fondo giallo, con frammenti di resina verde e blu',
-  },
-  {
-    slug: 'rosso-nel-nero', titolo: 'Rosso nel nero', categoria: 'materico',
-    supporto: 'Materia e colore su tela, firmata',
-    descrizione: 'Strati di nero lucido stesi a rilievo lasciano filtrare il rosso da sotto, come brace. Va guardato di lato, con la luce radente.',
-    alt: 'Opera materica a rilievo: strati di nero lucido da cui affiora il rosso',
-  },
-  {
-    slug: 'il-chitarrista', titolo: 'Il chitarrista', categoria: 'classico',
-    supporto: 'Disegno su carta, firmato e datato',
-    descrizione: 'Pochi tratti di pennarello e qualche velatura di colore: un giovane suona la chitarra, di profilo. In basso, una dedica scritta a mano.',
-    alt: 'Disegno a pennarello con velature di colore: un giovane di profilo che suona la chitarra',
-  },
-  {
-    slug: 'manifesti-strappati', titolo: 'Manifesti strappati', categoria: 'pop',
-    supporto: 'Grafica su carta, firmata e numerata',
-    descrizione: 'Manifesti del cinema strappati e sovrapposti: volti di divi, titoli spezzati, i colori delle sale degli anni Cinquanta.',
-    alt: 'Collage pop di manifesti cinematografici strappati, con volti di attori e titoli spezzati',
-  },
-  {
-    slug: 'volto-rosa', titolo: 'Volto rosa', categoria: 'grafiche',
-    supporto: 'Grafica su carta, firmata e numerata',
-    descrizione: 'Un volto fatto di forme ritagliate: rosa, nero, verde e una bocca a scacchi. Geometria allegra, quasi un collage.',
-    alt: 'Grafica con un volto geometrico rosa con occhi a bersaglio e bocca a scacchi, su fondo verde e nero',
-  },
-  {
-    slug: 'cerchi-blu', titolo: 'Cerchi blu', categoria: 'materico',
-    supporto: 'Materia e colore su juta',
-    descrizione: 'Due cerchi blu e viola scavati nella materia, sulla trama grezza della juta dai bordi sfilacciati.',
-    alt: 'Opera materica su juta grezza con due grandi cerchi blu e viola in rilievo',
-  },
-  {
-    slug: 'sguardo-in-alto', titolo: 'Sguardo in alto', categoria: 'pop',
-    supporto: 'Su tela, siglata',
-    descrizione: 'Un volto che guarda verso l’alto, costruito a campiture piatte di grigio, nero e verde acido come uno stencil. Energia da concerto.',
-    alt: "Ritratto in stile stencil di un uomo che guarda verso l'alto, in grigio, nero e verde",
-  },
-  {
-    slug: 'donna-in-rosa', titolo: 'Donna in rosa', categoria: 'classico',
-    supporto: 'Dipinto, in cornice dorata',
-    descrizione: 'Una giovane donna seduta su un drappo rosa sorride a chi guarda, davanti a una testiera dorata. Pittura figurativa dai toni caldi.',
-    alt: 'Dipinto figurativo: una giovane donna seduta su un drappo rosa davanti a una testiera dorata',
-  },
-  {
-    slug: 'cupola-e-simboli', titolo: 'Cupola e simboli', categoria: 'grafiche',
-    supporto: 'Grafica su carta, firmata e numerata',
-    descrizione: 'Una cupola, un angelo con la tromba, un crocifisso, un calice e il pane: simboli sacri spezzati in tasselli di blu e arancio, come una vetrata di oggi.',
-    alt: 'Grafica a colori con una cupola, un angelo, un crocifisso e un calice, scomposti in tasselli blu e arancio',
-  },
-  {
-    slug: 'gocce', titolo: 'Gocce', categoria: 'materico',
-    supporto: 'Colore a spruzzo su fondo bianco',
-    descrizione: 'File di segni a spruzzo blu, rossi, rosa e arancio che colano verso il basso. Ritmo, ripetizione e un po’ di caos controllato.',
-    alt: 'Opera astratta con file di segni a spruzzo blu, rossi, rosa e arancio che colano su fondo bianco',
-  },
-  {
-    slug: 'decappottabile-rossa', titolo: 'Decappottabile rossa', categoria: 'pop',
-    supporto: 'Grafica su carta, firmata',
-    descrizione: 'Una decappottabile rossa e una ragazza bionda, a linee nette e colori pieni. Pop, estate, anni Ottanta.',
-    alt: 'Grafica pop: una ragazza bionda seduta su una decappottabile rossa, su fondo bianco',
-  },
-  {
-    slug: 'figura-su-arancio', titolo: 'Figura su arancio', categoria: 'classico',
-    supporto: 'Disegno su carta colorata',
-    descrizione: 'Una figura bianca e azzurra affiora dal fondo arancio a tratti veloci, tra luce e movimento.',
-    alt: 'Disegno a tratti bianchi e azzurri su carta arancio',
-  },
-  {
-    slug: 'pannocchie', titolo: 'Pannocchie', categoria: 'grafiche',
-    supporto: 'Grafica su carta, firmata e numerata',
-    descrizione: 'Un fascio di pannocchie gialle esplode su un fondo scuro, tra colpi di rosso e di blu. Gesto rapido, colore pieno.',
-    alt: 'Grafica con un fascio di pannocchie gialle su fondo scuro con rosso e blu',
-  },
-  {
-    slug: 'scooter-a-pois', titolo: 'Scooter a pois', categoria: 'pop',
-    supporto: 'Grafica su carta, firmata',
-    descrizione: 'Uno scooter blu coperto di pois colorati, disegnato come un’icona. Leggero e ironico.',
-    alt: 'Grafica pop: uno scooter blu coperto di pois colorati, su fondo bianco',
-  },
-];
+const voci = elenco as Voce[];
 
 const immagini = import.meta.glob<{ default: ImageMetadata }>('../assets/opere/*.jpg', { eager: true });
 
@@ -128,10 +40,16 @@ function mescola(a: string, b: string, t: number) {
   return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
 
-export const opere = voci.map((v, i) => {
-  const img = immagini[`../assets/opere/${v.slug}.jpg`]?.default;
-  if (!img) throw new Error(`Immagine mancante per ${v.slug}: esegui npm run opere`);
-  const accento = colori[v.slug].accento;
+// Un'opera senza immagine viene saltata (con un avviso nel build) invece di bloccare il sito intero.
+const conImmagine = voci.filter((v) => {
+  const presente = Boolean(immagini[`../assets/opere/${v.slug}.jpg`]);
+  if (!presente) console.warn(`[opere] Immagine mancante per "${v.slug}": l'opera non viene pubblicata.`);
+  return presente;
+});
+
+export const opere = conImmagine.map((v, i) => {
+  const img = immagini[`../assets/opere/${v.slug}.jpg`]!.default;
+  const accento = /^#[0-9a-f]{6}$/i.test(v.accento) ? v.accento : '#8a6f4d';
   return {
     ...v,
     numero: String(i + 1).padStart(2, '0'),
@@ -145,9 +63,28 @@ export const opere = voci.map((v, i) => {
 
 export type Opera = (typeof opere)[number];
 
-/** Le cinque opere della sala d'ingresso */
-export const inEvidenza = ['ombrello-rosso', 'ritratto-in-giallo', 'manifesti-strappati', 'sguardo-in-alto', 'cupola-e-simboli']
-  .map((s) => opere.find((o) => o.slug === s)!);
+/** Prende le opere scelte; se il titolare ne ha tolta qualcuna, completa con le altre. */
+function scegli(slug: string[], quante: number, escluse: Opera[] = []) {
+  const scelte = slug.map((s) => opere.find((o) => o.slug === s)).filter((o): o is Opera => !!o);
+  for (const o of opere) {
+    if (scelte.length >= quante) break;
+    if (!scelte.includes(o) && !escluse.includes(o)) scelte.push(o);
+  }
+  return scelte.slice(0, quante);
+}
+
+/** Le opere caricate dal titolare, dalla più recente */
+const nuoveArrivate = opere
+  .filter((o) => o.aggiunta)
+  .sort((a, b) => b.aggiunta!.localeCompare(a.aggiunta!))
+  .map((o) => o.slug);
+
+/** Le cinque opere della sala d'ingresso: prima le ultime caricate da /gestione,
+ *  poi (finché non bastano) quelle scelte da noi. Così la sala è sempre aggiornata. */
+export const inEvidenza = scegli(
+  [...nuoveArrivate, 'ombrello-rosso', 'ritratto-in-giallo', 'manifesti-strappati', 'sguardo-in-alto', 'cupola-e-simboli'],
+  5,
+);
 
 /** Le tre opere che compaiono dentro le parole del manifesto */
-export const nelTesto = ['gocce', 'il-chitarrista', 'volto-rosa'].map((s) => opere.find((o) => o.slug === s)!);
+export const nelTesto = scegli(['gocce', 'il-chitarrista', 'volto-rosa'], 3, inEvidenza);

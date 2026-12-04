@@ -7,7 +7,7 @@ const embed = 'https://www.google.com/maps?output=embed&q=' + encodeURIComponent
 // Solo domande con risposta certa. Orari, spedizioni, valutazioni: da chiedere al cliente.
 const faq = [
   { d: 'Dove si trova la galleria?', r: `In ${ind}.` },
-  { d: "Come chiedo il prezzo o l'artista di un'opera?", r: `Chiamaci al ${negozio.telefono.vista}, scrivi a ${negozio.email} oppure passa in galleria. Da ogni pagina d'opera puoi scriverci con il messaggio già pronto.` },
+  { d: "Come chiedo il prezzo o l'artista di un'opera?", r: `Chiamaci al ${negozio.telefono.vista} o al ${negozio.telefonoFisso.vista}, scrivi a ${negozio.email} oppure passa in galleria. Da ogni pagina d'opera puoi scriverci con il messaggio già pronto.` },
   { d: 'Cosa trovo oltre ai quadri?', r: "Quadri d'autore, classico moderno e pop art, e poi abbigliamento, oggettistica e idee regalo." },
 ];
 const faqLd = {
@@ -29,9 +29,14 @@ const faqLd = {
         <dd class="riga-info__azione"><a class="sottolinea" href={mapsHref} target="_blank" rel="noopener">Indicazioni<span class="sr-only"> (Google Maps, nuova scheda)</span> <span aria-hidden="true">↗</span></a></dd>
       </div>
       <div class="riga-info">
-        <dt class="etichetta">Telefono</dt>
+        <dt class="etichetta">Cellulare</dt>
         <dd>{negozio.telefono.vista}</dd>
         <dd class="riga-info__azione"><a class="sottolinea" href={negozio.telefono.href}>Chiama <span aria-hidden="true">→</span></a></dd>
+      </div>
+      <div class="riga-info">
+        <dt class="etichetta">Telefono</dt>
+        <dd>{negozio.telefonoFisso.vista}</dd>
+        <dd class="riga-info__azione"><a class="sottolinea" href={negozio.telefonoFisso.href}>Chiama <span aria-hidden="true">→</span></a></dd>
       </div>
       <div class="riga-info">
         <dt class="etichetta">Email</dt>
