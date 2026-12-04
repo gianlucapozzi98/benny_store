@@ -16,23 +16,31 @@ const prec = opere[(i - 1 + n) % n];
 const succ = opere[(i + 1) % n];
 const cat = categorie[o.categoria].nome;
 const social = await getImage({ src: o.img, width: 1200, format: 'jpg' });
+// Opere d'arte e articoli del negozio (oggettistica, abbigliamento) hanno testi diversi
+const daChiedere = o.arte
+  ? 'artista, misure e prezzo'
+  : o.categoria === 'abbigliamento' ? 'taglie, disponibilità e prezzo' : 'misure, disponibilità e prezzo';
 const chiedi = mailto(
   `Informazioni su "${o.titolo}"`,
-  `Ciao Benny Store,\nvorrei qualche informazione sull'opera "${o.titolo}" (n. ${o.numero}, ${cat}) che ho visto sul vostro sito: artista, misure e prezzo.${natale ? "\nSto pensando a un regalo di Natale." : ''}\n\nGrazie!`,
+  `Ciao Benny Store,\nvorrei qualche informazione su${o.arte ? "ll'opera" : ''} "${o.titolo}" (n. ${o.numero}, ${cat}) che ho visto sul vostro sito: ${daChiedere}.${natale ? "\nSto pensando a un regalo di Natale." : ''}\n\nGrazie!`,
 );
+// Il titolo descrittivo l'abbiamo dato noi solo alle prime quindici opere (senza data di caricamento)
+const nota = o.arte
+  ? `${o.aggiunta ? '' : 'Il titolo è nostro, per riconoscerla. '}Artista, tecnica, misure e prezzo: chiedili a noi.`
+  : `${daChiedere[0].toUpperCase()}${daChiedere.slice(1)}: chiedili a noi, o passa in negozio.`;
 const ld = {
   '@context': 'https://schema.org',
-  '@type': 'VisualArtwork',
+  '@type': o.arte ? 'VisualArtwork' : 'Product',
   name: o.titolo,
-  description: o.descrizione,
-  artform: cat,
+  description: o.descrizione || undefined,
+  ...(o.arte ? { artform: cat } : { category: cat }),
   image: new URL(social.src, Astro.site).href,
   url: new URL(`/opere/${o.slug}`, Astro.site).href,
 };
 ---
 <Base
   title={`${o.titolo} · ${cat} | Benny Store`}
-  description={`${o.descrizione} In galleria a Cesano Boscone: chiedici artista, misure e prezzo.`.slice(0, 155)}
+  description={`${o.descrizione ? o.descrizione + ' ' : ''}${o.arte ? 'In galleria' : 'In negozio'} a Cesano Boscone: chiedici ${daChiedere}.`.slice(0, 155)}
   immagine={{ src: social.src, width: Number(social.attributes.width ?? o.img.width), height: Number(social.attributes.height ?? o.img.height), alt: o.alt }}
 >
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(ld)} />
@@ -61,14 +69,14 @@ const ld = {
           loading="eager" fetchpriority="high" decoding="async"
         />
       </figure>
-      <p class="opera__parete-eti etichetta" aria-hidden="true">Benny Store · Sala {o.numero}</p>
+      <p class="opera__parete-eti etichetta" aria-hidden="true">Benny Store · {o.arte ? "Sala" : "Negozio"} {o.numero}</p>
     </div>
 
     <div class="opera__scheda">
       <a class="opera__torna sottolinea" href="/#collezione"><span aria-hidden="true">←</span> La collezione</a>
 
       <div class="opera__testa" data-entra>
-        <p class="opera__num" aria-label={`Opera ${Number(o.numero)} di ${n}`}>{o.numero}<span>/ {String(n).padStart(2, '0')}</span></p>
+        <p class="opera__num" aria-label={`${o.arte ? 'Opera' : 'Pezzo'} ${Number(o.numero)} di ${n}`}>{o.numero}<span>/ {String(n).padStart(2, '0')}</span></p>
         <p class="etichetta opera__cat">{cat}</p>
         <h1 class="opera__titolo">{o.titolo}</h1>
         {o.supporto && <p class="opera__supporto">{o.supporto}</p>}
@@ -77,10 +85,10 @@ const ld = {
       {o.descrizione && <p class="opera__descr" data-entra>{o.descrizione}</p>}
 
       <div class="opera__chiedi" data-entra>
-        {natale && <p class="opera__natale"><span class="cartellino-ombra"><span class="cartellino cartellino--rosso">Idea regalo</span></span> A Natale un'opera è il regalo che resta appeso.</p>}
-        <p class="opera__nota">Il titolo è nostro, per riconoscerla. Artista, tecnica, misure e prezzo: chiedili a noi.</p>
+        {natale && <p class="opera__natale"><span class="cartellino-ombra"><span class="cartellino cartellino--rosso">Idea regalo</span></span> {o.arte ? "A Natale un'opera è il regalo che resta appeso." : 'Un pensiero diverso da mettere sotto l’albero.'}</p>}
+        <p class="opera__nota">{nota}</p>
         <div class="opera__cta">
-          <a class="btn" href={chiedi}>Chiedi di quest'opera</a>
+          <a class="btn" href={chiedi}>{o.arte ? "Chiedi di quest'opera" : 'Chiedi informazioni'}</a>
           <a class="btn btn--vuoto" href={negozio.telefono.href}>Chiamaci</a>
         </div>
       </div>

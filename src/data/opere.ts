@@ -5,15 +5,9 @@
 // Le prime quindici opere hanno titoli DESCRITTIVI scelti da noi, non i titoli d'autore.
 import type { ImageMetadata } from 'astro';
 import elenco from './opere.json';
+import { categorie, eArte, type Categoria } from './categorie';
 
-export type Categoria = 'pop' | 'grafiche' | 'materico' | 'classico';
-
-export const categorie: Record<Categoria, { nome: string; breve: string }> = {
-  pop: { nome: 'Pop art', breve: 'Pop' },
-  grafiche: { nome: 'Grafiche e stampe', breve: 'Grafica' },
-  materico: { nome: 'Astratto e materico', breve: 'Materico' },
-  classico: { nome: 'Classico e figurativo', breve: 'Classico' },
-};
+export { categorie, eArte, type Categoria };
 
 export type Voce = {
   slug: string;
@@ -58,6 +52,8 @@ export const opere = conImmagine.map((v, i) => {
     /** la "parete" dietro l'opera: il suo colore, abbassato verso l'antracite */
     fondo: mescola(accento, '#111113', 0.62),
     orizzontale: img.width > img.height * 1.08,
+    /** opera della galleria (true) o articolo del negozio (false) */
+    arte: eArte(v.categoria),
   };
 });
 
@@ -65,16 +61,19 @@ export type Opera = (typeof opere)[number];
 
 /** Prende le opere scelte; se il titolare ne ha tolta qualcuna, completa con le altre. */
 function scegli(slug: string[], quante: number, escluse: Opera[] = []) {
-  const scelte = slug.map((s) => opere.find((o) => o.slug === s)).filter((o): o is Opera => !!o);
-  for (const o of opere) {
+  const scelte = slug.map((s) => soloArte.find((o) => o.slug === s)).filter((o): o is Opera => !!o);
+  for (const o of soloArte) {
     if (scelte.length >= quante) break;
     if (!scelte.includes(o) && !escluse.includes(o)) scelte.push(o);
   }
   return scelte.slice(0, quante);
 }
 
+/** Solo le opere d'arte: sala d'ingresso e manifesto non mostrano oggetti e abbigliamento */
+export const soloArte = opere.filter((o) => o.arte);
+
 /** Le opere caricate dal titolare, dalla più recente */
-const nuoveArrivate = opere
+const nuoveArrivate = soloArte
   .filter((o) => o.aggiunta)
   .sort((a, b) => b.aggiunta!.localeCompare(a.aggiunta!))
   .map((o) => o.slug);

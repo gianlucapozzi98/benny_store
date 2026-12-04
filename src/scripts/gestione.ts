@@ -4,7 +4,8 @@
 type Opera = { slug: string; titolo: string; categoria: string; supporto: string; descrizione: string; accento: string };
 
 const LATO_MAX = 2000;
-const NOMI: Record<string, string> = { pop: 'Pop art', grafiche: 'Grafiche e stampe', materico: 'Astratto e materico', classico: 'Classico e figurativo' };
+import { categorie } from '../data/categorie';
+const NOMI: Record<string, string> = Object.fromEntries(Object.entries(categorie).map(([k, c]) => [k, c.nome]));
 
 const $ = <T extends Element = HTMLElement>(sel: string, dentro: ParentNode = document) => dentro.querySelector<T>(sel)! as T;
 
@@ -287,7 +288,7 @@ export function avviaGestione() {
     dati.delete('foto');
     if (!inModifica && !fotoScelta) { errModulo.textContent = 'Aggiungi la foto dell’opera.'; return; }
     if (!String(dati.get('titolo') ?? '').trim()) { errModulo.textContent = 'Scrivi un titolo per l’opera.'; return; }
-    if (!dati.get('categoria')) { errModulo.textContent = 'Scegli la sezione dell’opera.'; return; }
+    if (!dati.get('categoria')) { errModulo.textContent = 'Scegli la sezione.'; return; }
     const btn = $<HTMLButtonElement>('[data-pubblica]');
     btn.disabled = true;
     try {

@@ -9,9 +9,8 @@
 //   GITHUB_BRANCH      facoltativa, predefinita main (il branch che Vercel pubblica in produzione)
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { APIContext } from 'astro';
-import type { Categoria, Voce } from '../data/opere';
-
-export const CATEGORIE: Categoria[] = ['pop', 'grafiche', 'materico', 'classico'];
+import type { Voce } from '../data/opere';
+import { CATEGORIE, type Categoria } from '../data/categorie';
 const ELENCO = 'src/data/opere.json';
 const CARTELLA_IMG = 'src/assets/opere';
 const COOKIE = 'bs_gestione';
@@ -205,7 +204,7 @@ export function leggiCampi(dati: FormData) {
   const descrizione = testo(dati.get('descrizione'), 600);
   const accento = testo(dati.get('accento'), 7);
   if (!titolo) throw new ErroreGestione(400, 'Scrivi un titolo per l’opera.');
-  if (!CATEGORIE.includes(categoria)) throw new ErroreGestione(400, 'Scegli la sezione dell’opera.');
+  if (!CATEGORIE.includes(categoria)) throw new ErroreGestione(400, 'Scegli la sezione.');
   return { titolo, categoria, supporto, descrizione, accento: /^#[0-9a-f]{6}$/i.test(accento) ? accento.toLowerCase() : '' };
 }
 

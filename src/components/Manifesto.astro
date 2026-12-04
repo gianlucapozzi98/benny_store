@@ -2,7 +2,7 @@
 // IL MANIFESTO — quattro righe giganti con dentro piccole opere, su una griglia numerata.
 // Scorrendo le righe scivolano in versi opposti fino ad allinearsi.
 import { Picture } from 'astro:assets';
-import { nelTesto, opere, categorie } from '../data/opere';
+import { nelTesto, soloArte, categorie } from '../data/opere';
 import { natale } from '../data/sito';
 const [a, b, c] = nelTesto;
 ---
@@ -25,8 +25,8 @@ const [a, b, c] = nelTesto;
       le altre, e i dettagli di ognuna, ti aspettano in via delle Betulle.
     </p>
     <dl class="manifesto__numeri" data-svela>
-      <div><dt class="etichetta">Opere online</dt><dd>{opere.length}</dd></div>
-      <div><dt class="etichetta">Sezioni</dt><dd>{Object.keys(categorie).length}</dd></div>
+      <div><dt class="etichetta">Opere online</dt><dd>{soloArte.length}</dd></div>
+      <div><dt class="etichetta">Sezioni</dt><dd>{Object.values(categorie).filter((c) => c.tipo === 'arte').length}</dd></div>
       <div><dt class="etichetta">Reparti in negozio</dt><dd>5</dd></div>
     </dl>
   </div>
