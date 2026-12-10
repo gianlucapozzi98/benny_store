@@ -1,5 +1,15 @@
 [
   {
+    "slug": "giacca-ecopelliccia",
+    "titolo": "Giacca ecopelliccia",
+    "categoria": "abbigliamento",
+    "supporto": "Taglia unica",
+    "descrizione": "Tessuto eco, colori nero e marrone",
+    "accento": "#7f6456",
+    "alt": "Tessuto eco, colori nero e marrone",
+    "aggiunta": "2026-12-10T10:16:13.329Z"
+  },
+  {
     "slug": "felpa-colori-bianco-e-nero",
     "titolo": "Felpa colori bianco e nero",
     "categoria": "abbigliamento",
