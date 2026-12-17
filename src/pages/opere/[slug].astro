@@ -17,7 +17,7 @@ const n = vicini.length;
 const prec = vicini[(i - 1 + n) % n];
 const succ = vicini[(i + 1) % n];
 const cat = categorie[o.categoria].nome;
-const torna = o.arte ? { href: '/#collezione', testo: 'La collezione' } : { href: `/${o.categoria}`, testo: cat };
+const torna = o.arte ? { href: '/collezione', testo: 'La collezione' } : { href: `/${o.categoria}`, testo: cat };
 const social = await getImage({ src: o.img, width: 1200, format: 'jpg' });
 // Opere d'arte e articoli del negozio (oggettistica, abbigliamento) hanno testi diversi
 const daChiedere = o.arte
@@ -53,7 +53,7 @@ const ld = {
     addEventListener('pagereveal', function (e) {
       if (!e.viewTransition) return;
       var da = window.navigation && navigation.activation && navigation.activation.from;
-      if (!da || !/^\/(oggettistica|abbigliamento)?$/.test(new URL(da.url).pathname)) return;
+      if (!da || !/^\/(collezione|oggettistica|abbigliamento)?$/.test(new URL(da.url).pathname)) return;
       var f = document.querySelector('[data-quadro-pagina]');
       if (!f) return;
       f.style.viewTransitionName = 'opera-attiva';

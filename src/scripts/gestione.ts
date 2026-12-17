@@ -206,7 +206,7 @@ const AREE: Record<Area, {
     notaRitaglio: 'Trascina gli angoli per tenere solo il quadro, senza muro.',
     titolo: 'Es. Ragazza con l’ombrello', descr: 'Due righe sull’opera', descrEs: 'Cosa si vede, i colori, cosa la rende speciale.',
     dettagliEs: 'Es. Su tela, firmata · Grafica numerata 12/50',
-    notaElenco: 'Le opere nuove compaiono per prime nella collezione. Le ultime 5 caricate vanno anche nella sala d’ingresso, in cima al sito.',
+    notaElenco: 'Le opere nuove compaiono per prime nella collezione. Le ultime 3 caricate vanno anche nella sala d’ingresso, in cima al sito.',
   },
   oggettistica: {
     aggiungi: 'Aggiungi un oggetto', nuova: 'Nuovo oggetto', vuoto: 'Nessun oggetto ancora: aggiungi il primo.', cosa: 'dell’oggetto',
