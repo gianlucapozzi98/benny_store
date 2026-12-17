@@ -89,11 +89,11 @@ const nuoveArrivate = soloArte
   .sort((a, b) => b.aggiunta!.localeCompare(a.aggiunta!))
   .map((o) => o.slug);
 
-/** Le cinque opere della sala d'ingresso: prima le ultime caricate da /gestione,
+/** Le tre opere della sala d'ingresso: prima le ultime caricate da /gestione,
  *  poi (finché non bastano) quelle scelte da noi. Così la sala è sempre aggiornata. */
 export const inEvidenza = scegli(
-  [...nuoveArrivate, 'ombrello-rosso', 'ritratto-in-giallo', 'manifesti-strappati', 'sguardo-in-alto', 'cupola-e-simboli'],
-  5,
+  [...nuoveArrivate, 'ombrello-rosso', 'ritratto-in-giallo', 'manifesti-strappati'],
+  3,
 );
 
 /** Le tre opere che compaiono dentro le parole del manifesto */

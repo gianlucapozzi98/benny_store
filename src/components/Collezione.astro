@@ -3,29 +3,39 @@
 // Filtri per sezione (i riquadri si riordinano con GSAP Flip), numero da catalogo, titolo, sezione.
 // Al passaggio la parete prende il colore dell'opera. Ogni opera ha la sua pagina.
 import { Picture } from 'astro:assets';
-import { soloArte as opere, categorie, eArte, type Categoria } from '../data/opere';
+import { soloArte, categorie, eArte, type Categoria } from '../data/opere';
 import { natale } from '../data/sito';
-const conta = (c: Categoria) => opere.filter((o) => o.categoria === c).length;
+
+// In home un'anteprima (le ultime nove, senza filtri) e il pulsante per vederle tutte;
+// nella pagina /collezione tutte le opere, con i filtri per sezione.
+interface Props { tutte?: boolean }
+const { tutte = false } = Astro.props;
+const ANTEPRIMA = 9;
+const opere = tutte ? soloArte : soloArte.slice(0, ANTEPRIMA);
+const Titolo = tutte ? 'h1' : 'h2';
+const conta = (c: Categoria) => soloArte.filter((o) => o.categoria === c).length;
 // solo le sezioni d'arte, e solo quelle con almeno un'opera
 const sezioni = (Object.keys(categorie) as Categoria[]).filter((c) => eArte(c) && conta(c) > 0);
 ---
-<section class="collezione sezione" id="collezione" aria-labelledby="collezione-titolo" data-collezione>
+<section class:list={['collezione sezione', { 'collezione--pagina': tutte }]} id="collezione" aria-labelledby="collezione-titolo" data-collezione>
   <header class="collezione__testa">
     <p class="etichetta collezione__eti" data-svela>Le opere{natale && <span class="collezione__natale"> · Idee regalo per Natale</span>}</p>
-    <h2 id="collezione-titolo" class="titolo-sezione" data-svela>La collezione<span class="collezione__tot">({opere.length})</span></h2>
+    <Titolo id="collezione-titolo" class="titolo-sezione" data-svela>La collezione<span class="collezione__tot">({soloArte.length})</span></Titolo>
     <p class="collezione__intro" data-svela>
       {natale && 'A Natale un quadro è il regalo che resta. '}Le opere scelte dalle nostre pareti. Artista, tecnica, misure e prezzo
       te li diciamo in galleria o al telefono.
     </p>
   </header>
 
-  <div class="filtri" role="group" aria-label="Mostra le opere per sezione" data-svela>
-    <button type="button" class="filtro" aria-pressed="true" data-filtro="tutte">Tutte <span>{opere.length}</span></button>
-    {sezioni.map((c) => (
-      <button type="button" class="filtro" aria-pressed="false" data-filtro={c}>{categorie[c].nome} <span>{conta(c)}</span></button>
-    ))}
-  </div>
-  <p class="sr-only" aria-live="polite" data-filtri-stato></p>
+  {tutte && (
+    <div class="filtri" role="group" aria-label="Mostra le opere per sezione" data-svela>
+      <button type="button" class="filtro" aria-pressed="true" data-filtro="tutte">Tutte <span>{opere.length}</span></button>
+      {sezioni.map((c) => (
+        <button type="button" class="filtro" aria-pressed="false" data-filtro={c}>{categorie[c].nome} <span>{conta(c)}</span></button>
+      ))}
+    </div>
+    <p class="sr-only" aria-live="polite" data-filtri-stato></p>
+  )}
 
   <ul class="pezzi" data-pezzi>
     {opere.map((o) => (
@@ -49,10 +59,24 @@ const sezioni = (Object.keys(categorie) as Categoria[]).filter((c) => eArte(c) &
       </li>
     ))}
   </ul>
+
+  {!tutte && soloArte.length > opere.length && (
+    <div class="collezione__tutte" data-svela>
+      <a class="btn btn--scuro" href="/collezione">
+        Vedi tutta la collezione <span class="collezione__tutte-n">({soloArte.length})</span><span class="btn__freccia" aria-hidden="true">→</span>
+      </a>
+    </div>
+  )}
 </section>
 
 <style>
   .collezione { max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; }
+  .collezione--pagina { padding-top: calc(var(--nav-h) + clamp(3rem, 8vw, 6rem)); }
+  /* in home, senza filtri: una linea separa il titolo dalle opere */
+  .collezione:not(.collezione--pagina) .collezione__testa { padding-bottom: clamp(2rem, 4vw, 3rem); border-bottom: 1px solid var(--linea); }
+  .collezione__tutte { display: flex; justify-content: center; margin-top: clamp(3.5rem, 7vw, 6rem); }
+  .collezione__tutte .btn { min-height: 3.5rem; padding: 0 2rem; }
+  .collezione__tutte-n { font-family: var(--serif); font-style: italic; font-size: 1rem; letter-spacing: 0; text-transform: none; opacity: 0.7; }
   .collezione__testa {
     display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 1.5rem;
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
@@ -156,7 +180,7 @@ const sezioni = (Object.keys(categorie) as Categoria[]).filter((c) => eArte(c) &
     gsap.registerPlugin(Flip);
     const pezzi = [...sez.querySelectorAll<HTMLElement>('[data-pezzo]')];
     const bottoni = [...sez.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
-    const stato = sez.querySelector<HTMLElement>('[data-filtri-stato]')!;
+    const stato = sez.querySelector<HTMLElement>('[data-filtri-stato]');
     const fermo = riduci();
 
     // Comparsa: la parete si apre dal basso, l'opera sale
@@ -182,7 +206,7 @@ const sezioni = (Object.keys(categorie) as Categoria[]).filter((c) => eArte(c) &
         if (si) visibili++;
       });
       const nome = bottoni.find((b) => b.dataset.filtro === filtro)?.firstChild?.textContent?.trim() ?? '';
-      stato.textContent = `${visibili} opere: ${nome}`;
+      if (stato) stato.textContent = `${visibili} opere: ${nome}`;
       if (prima) {
         // durante il riordino le opere escono dal flusso: l'altezza della griglia la guidiamo noi
         const hDopo = lista.offsetHeight;

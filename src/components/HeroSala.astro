@@ -1,7 +1,7 @@
 ---
 // LA SALA — l'ingresso della galleria.
 // Il nome gigante in serif sta dietro; davanti, al centro, un'opera alla volta.
-// Scorrendo (la scena resta ferma: position sticky) le cinque opere in evidenza si danno il cambio
+// Scorrendo (la scena resta ferma: position sticky) le tre opere in evidenza si danno il cambio
 // e la "parete" prende il colore di ognuna. Con movimento ridotto o senza JS: la prima opera, ferma.
 import { Picture } from 'astro:assets';
 import { inEvidenza, categorie } from '../data/opere';
@@ -33,7 +33,7 @@ const totale = String(inEvidenza.length).padStart(2, '0');
           <Picture
             src={o.img} alt={i ? '' : o.alt} formats={['avif', 'webp']}
             widths={[480, 720, 960, 1280]} sizes="(max-width: 700px) 72vw, 40vw"
-            loading={i ? 'lazy' : 'eager'} fetchpriority={i ? 'auto' : 'high'} decoding="async"
+            loading="eager" fetchpriority={i ? 'low' : 'high'} decoding="async"
           />
           {natale && (
             <span class="sala__regalo cartellino-ombra" aria-hidden="true">
@@ -69,7 +69,7 @@ const totale = String(inEvidenza.length).padStart(2, '0');
       <a class="btn btn--chiaro btn--piccolo" href={`/opere/${prima.slug}`} data-sala-link>
         Guarda <span class="sr-only" data-sala-link-nome>{prima.titolo}</span><span class="btn__freccia" aria-hidden="true">→</span>
       </a>
-      <a class="sala__tutte sottolinea" href="#collezione">Tutta la collezione</a>
+      <a class="sala__tutte sottolinea" href="/collezione">Tutta la collezione</a>
     </div>
     {natale ? (
       <div class="sala__lucine" aria-hidden="true" data-sala-lucine>
@@ -93,7 +93,7 @@ const totale = String(inEvidenza.length).padStart(2, '0');
 <style>
   .sala { position: relative; background: var(--sala); }
   /* La sala scorre "ferma": un tratto di pagina per ogni opera */
-  :global(.js) .sala { height: calc(100svh + (var(--n) - 1) * 70svh); }
+  :global(.js) .sala { height: calc(100svh + (var(--n) - 1) * 90svh); }
 
   .sala__scena {
     position: sticky; top: 0;
@@ -138,6 +138,9 @@ const totale = String(inEvidenza.length).padStart(2, '0');
      della cella e le sposta (--bx/--by, --sx/--sy), anche quando l'opera cambia formato.
      Senza script restano ai bordi della cella, comunque senza toccare l'opera. */
   .sala__parola { display: block; will-change: transform; }
+  /* Le maschere dell'animazione d'ingresso tagliano tutto ciò che sporge dalla lettera
+     (la "y" di Benny, la "e" corsiva di Store): qui si allargano senza spostare nulla. */
+  .sala__parola :global(.lettera-mask) { padding: 0.15em 0.25em 0.25em; margin: -0.15em -0.25em -0.25em; }
   .sala__parola:first-child { grid-area: 2 / 1; justify-self: end; align-self: center; translate: var(--bx, 0px) var(--by, 0px); }
   .sala__parola:nth-child(2) {
     grid-area: 2 / 3; justify-self: start; align-self: center; font-style: italic;
@@ -153,6 +156,7 @@ const totale = String(inEvidenza.length).padStart(2, '0');
   }
   .sala__quadro {
     grid-area: 1 / 1;
+    will-change: transform, opacity;
     margin: 0;
     width: min(100cqw, calc(var(--r) * min(100cqh, 64svh)), 48rem * var(--r));
     aspect-ratio: var(--r);
@@ -327,10 +331,11 @@ const totale = String(inEvidenza.length).padStart(2, '0');
 
     // Ingresso: le lettere salgono, l'opera si apre (solo dopo il sipario del primo accesso)
     const conIngresso = !document.documentElement.classList.contains('senza-ingresso');
-    const lettere = parole.map((p) => SplitText.create(p, { type: 'chars', mask: 'chars' }).chars);
-    const intro = gsap.timeline({ delay: conIngresso ? 1.3 : 0.05 });
+    const split = parole.map((p) => SplitText.create(p, { type: 'chars', mask: 'chars', charsClass: 'lettera' }));
+    // finita l'entrata le lettere tornano testo normale: niente maschere, niente lettere tagliate
+    const intro = gsap.timeline({ delay: conIngresso ? 1.3 : 0.05, onComplete: () => split.forEach((s) => s.revert()) });
     intro
-      .from(lettere.flat(), { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, 0)
+      .from(split.flatMap((s) => s.chars), { yPercent: 150, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, 0)
       .from(quadri[0], { clipPath: 'inset(10% 10% 10% 10%)', scale: 0.94, duration: 1.2, ease: 'expo.out' }, 0.15)
       .from(ui, { opacity: 0, y: 12, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, 0.5);
 
@@ -346,15 +351,15 @@ const totale = String(inEvidenza.length).padStart(2, '0');
       if (i === attivo) return;
       const verso = i > attivo ? 1 : -1;
       const da = quadri[attivo], a = quadri[i];
-      gsap.killTweensOf([da, a]);
-      quadri.forEach((q, k) => { if (k !== attivo && k !== i) gsap.set(q, { autoAlpha: 0 }); });
-      gsap.timeline()
-        .to(da, { clipPath: verso > 0 ? 'inset(0% 0% 100% 0%)' : 'inset(100% 0% 0% 0%)', yPercent: -6 * verso, duration: 0.8, ease: 'power3.inOut' }, 0)
-        .set(da, { autoAlpha: 0, clearProps: 'clipPath,transform' })
-        .fromTo(a,
-          { autoAlpha: 1, clipPath: verso > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)', yPercent: 8 * verso, scale: 1.06 },
-          { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, scale: 1, duration: 0.95, ease: 'expo.out', clearProps: 'clipPath' }, 0.18);
-      gsap.to(scena, { backgroundColor: dati[i].fondo, duration: 0.9, ease: 'power2.inOut' });
+      // Dissolvenza incrociata con un leggero spostamento: solo opacità e transform,
+      // che il browser anima senza ridisegnare (più fluido del vecchio taglio a tendina).
+      gsap.killTweensOf(quadri);
+      quadri.forEach((q, k) => { if (k !== attivo && k !== i) gsap.set(q, { autoAlpha: 0, yPercent: 0, scale: 1 }); });
+      gsap.to(da, { autoAlpha: 0, yPercent: -4 * verso, scale: 0.97, duration: 0.7, ease: 'power2.inOut' });
+      gsap.fromTo(a,
+        { autoAlpha: 0, yPercent: 5 * verso, scale: 1.03 },
+        { autoAlpha: 1, yPercent: 0, scale: 1, duration: 0.9, ease: 'power3.out', delay: 0.1 });
+      gsap.to(scena, { backgroundColor: dati[i].fondo, duration: 1.1, ease: 'power2.inOut', overwrite: true });
       da.setAttribute('aria-hidden', 'true');
       a.removeAttribute('aria-hidden');
       imgs[attivo]?.setAttribute('alt', '');
@@ -377,7 +382,10 @@ const totale = String(inEvidenza.length).padStart(2, '0');
     ScrollTrigger.create({
       trigger: sala, start: 'top top', end: 'bottom bottom',
       onUpdate: (st) => {
-        const i = Math.min(dati.length - 1, Math.floor(st.progress * dati.length * 0.999));
+        // un po' di margine attorno alle soglie: fermandosi a metà tra due opere non "sfarfalla"
+        const pos = st.progress * dati.length;
+        let i = Math.min(dati.length - 1, Math.floor(pos * 0.999));
+        if (i !== attivo && Math.abs(pos - Math.max(i, attivo)) < 0.08) i = attivo;
         vai(i);
         if (barra) barra.style.transform = `scaleX(${Math.max(1 / dati.length, st.progress)})`;
         if (lampadine.length) {

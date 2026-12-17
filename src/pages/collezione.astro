@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import Collezione from '../components/Collezione.astro';
+import { soloArte } from '../data/opere';
+---
+<Base
+  title="La collezione | Benny Store"
+  description={`Tutte le ${soloArte.length} opere di Benny Store a Cesano Boscone: pop art, grafiche, astratto e classico. Artista, misure e prezzo te li diciamo in galleria o al telefono.`}
+>
+  <Collezione tutte />
+</Base>

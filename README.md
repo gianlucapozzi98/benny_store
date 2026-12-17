@@ -33,7 +33,7 @@ I link interni ("Collezione", "Lo spazio", "Visita") scorrono alla sezione senza
 
 **Concept "La galleria" (v2, novembre 2026).** Il sito è una galleria d'arte: le immagini sono i quadri veri, ritagliati e raddrizzati dalle foto (niente muro, niente cornice), ognuno con la sua pagina.
 **Ingresso.** Contatore 0→100% con la striscia LED rossa del soffitto, poi il sipario sale (una volta per visita; mai con movimento ridotto; senza JS sparisce da solo).
-**La sala.** "Benny *Store*" gigante in serif; davanti, un'opera alla volta. Scorrendo (scena ferma con `position: sticky`) le 5 opere in evidenza si danno il cambio e la parete prende il colore di ciascuna.
+**La sala.** "Benny *Store*" gigante in serif; davanti, un'opera alla volta. Scorrendo (scena ferma con `position: sticky`) le 3 opere in evidenza si danno il cambio e la parete prende il colore di ciascuna.
 **Manifesto.** Righe giganti con piccole opere dentro le parole, su una griglia numerata; le righe scivolano in versi opposti.
 **Collezione.** 15 opere "appese" su pareti color carta che al passaggio prendono il colore dell'opera; numero da catalogo, filtri per sezione con riordino animato (GSAP Flip); cursore "Guarda".
 **Pagina d'opera.** Quadro sulla sua parete colorata a sinistra, scheda a destra con numero gigante, descrizione, "Chiedi di quest'opera" (email precompilata) e precedente/successiva (anche con le frecce). Dalla collezione l'immagine "vola" nella pagina (View Transitions, dove supportate).
@@ -74,7 +74,7 @@ Quando arrivano **artista, titolo vero, tecnica, misure e prezzo** di un'opera: 
 3. Scrivi un titolo e scegli la sezione. Due righe di descrizione e i dettagli ("Su tela, firmata") sono facoltativi.
 4. Tocca **Pubblica sul sito**. La pagina aspetta e dice **È online!** quando l'opera compare, di solito in 1–2 minuti.
 
-Le opere nuove vanno in cima alla collezione, e le ultime 5 caricate anche nella sala d'ingresso (completate da quelle scelte da noi finché non sono 5). Dall'elenco si possono anche **Modificare** (testi o foto) o **Togliere**.
+Le opere nuove vanno in cima alla collezione, e le ultime 3 caricate anche nella sala d'ingresso (completate da quelle scelte da noi finché non sono 3). Dall'elenco si possono anche **Modificare** (testi o foto) o **Togliere**.
 
 **Come funziona:** la foto viene ritagliata e rimpicciolita nel telefono (max 2000 px, JPEG) e da lì si ricava anche il colore della "parete". Le API in `src/pages/api/gestione/` (logica in `src/lib/gestione.ts`) scrivono `src/assets/opere/<slug>.jpg` e `src/data/opere.json` su GitHub **in un solo commit** sul branch di produzione. Vercel ripubblica da solo. Il resto del sito resta statico: solo queste API girano come funzioni Vercel (`@astrojs/vercel`).
 
