@@ -1,6 +1,6 @@
 ---
 // LO SPAZIO — la galleria vera: foto delle pareti sparse a diverse velocità,
-// in bianco e nero finché non arrivano al centro dello schermo. Poi i cinque reparti del biglietto.
+// in bianco e nero finché non arrivano al centro dello schermo. Poi i cinque reparti del biglietto, ognuno con il suo link.
 import { Picture } from 'astro:assets';
 import grafiche from '../assets/foto/negozio-parete-grafiche.jpg';
 import pop from '../assets/foto/negozio-parete-pop-wow.jpg';
@@ -15,7 +15,14 @@ const foto = [
   { img: led, dida: 'La luce rossa sul soffitto', alt: 'Parete di quadri figurativi e paesaggi in cornici dorate, sotto una luce rossa lungo il soffitto', pos: 'f4', vel: 16 },
   { img: abiti, dida: 'Il reparto abbigliamento', alt: 'Il reparto abbigliamento: capi appesi su stender neri ai due lati della sala', pos: 'f5', vel: -10 },
 ];
-const reparti = ["Quadri d'autore", 'Classico moderno', 'Pop art', 'Abbigliamento', 'Oggettistica e idee regalo'];
+// ogni reparto porta alla sua pagina: i quadri alla collezione, il negozio alle pagine di oggetti e capi
+const reparti = [
+  { nome: "Quadri d'autore", href: '/collezione' },
+  { nome: 'Classico moderno', href: '/collezione' },
+  { nome: 'Pop art', href: '/collezione' },
+  { nome: 'Abbigliamento', href: '/abbigliamento' },
+  { nome: 'Oggettistica e idee regalo', href: '/oggettistica' },
+];
 ---
 <section class="spazio scuro" id="spazio" aria-labelledby="spazio-titolo" data-spazio>
   <div class="spazio__collage">
@@ -42,7 +49,7 @@ const reparti = ["Quadri d'autore", 'Classico moderno', 'Pop art', 'Abbigliament
     <p class="etichetta reparti__eti">In negozio trovi</p>
     <ol>
       {reparti.map((r, i) => (
-        <li data-svela><span class="reparti__n">0{i + 1}</span><span class="reparti__nome">{r}</span></li>
+        <li data-svela><a class="reparti__link" href={r.href}><span class="reparti__n">0{i + 1}</span><span class="reparti__nome">{r.nome}</span><span class="reparti__freccia" aria-hidden="true">→</span></a></li>
       ))}
     </ol>
   </div>
@@ -80,19 +87,23 @@ const reparti = ["Quadri d'autore", 'Classico moderno', 'Pop art', 'Abbigliament
   .reparti { max-width: var(--max); margin: clamp(5rem, 10vw, 9rem) auto 0; }
   .reparti__eti { color: var(--nebbia); margin-bottom: 1.25rem; }
   .reparti ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(244, 242, 236, 0.18); }
-  .reparti li {
-    display: grid; grid-template-columns: 4rem 1fr; align-items: baseline;
+  .reparti li { border-bottom: 1px solid rgba(244, 242, 236, 0.18); }
+  .reparti__link {
+    display: grid; grid-template-columns: 4rem 1fr auto; align-items: baseline;
     padding: clamp(0.75rem, 1.5vw, 1.25rem) 0;
-    border-bottom: 1px solid rgba(244, 242, 236, 0.18);
+    color: var(--avorio); text-decoration: none;
   }
+  .reparti__freccia {
+    font-size: clamp(1.5rem, 1rem + 2vw, 3rem); opacity: 0; transform: translateX(-1rem);
+    transition: opacity var(--dur-media) var(--ease-out), transform var(--dur-media) var(--ease-out);
+  }
+  .reparti__link:hover .reparti__freccia, .reparti__link:focus-visible .reparti__freccia { opacity: 1; transform: none; }
   .reparti__n { font-family: var(--serif); font-style: italic; font-size: 1.25rem; color: var(--nebbia); }
   .reparti__nome {
     font-family: var(--serif); font-size: clamp(2.25rem, 1.2rem + 4.5vw, 6.5rem); line-height: 1; letter-spacing: -0.02em;
     transition: transform var(--dur-media) var(--ease-out), color var(--dur-media) var(--ease-out);
   }
-  .reparti li:hover .reparti__nome { transform: translateX(1.5rem); font-style: italic; }
-  .reparti li:nth-child(-n + 3) .reparti__nome { color: var(--avorio); }
-  .reparti li:nth-child(n + 4) .reparti__nome { color: rgba(244, 242, 236, 0.6); }
+  .reparti__link:hover .reparti__nome, .reparti__link:focus-visible .reparti__nome { transform: translateX(1.5rem); font-style: italic; }
 
   @media (max-width: 860px) {
     .spazio__collage { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
@@ -103,7 +114,8 @@ const reparti = ["Quadri d'autore", 'Classico moderno', 'Pop art', 'Abbigliament
     .f3 { grid-column: 1; }
     .f4 { grid-column: 2; margin-top: 5rem; }
     .f5 { grid-column: 1; }
-    .reparti li { grid-template-columns: 2.5rem 1fr; }
+    .reparti__link { grid-template-columns: 2.5rem 1fr auto; }
+    .reparti__freccia { opacity: 0.6; transform: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .spazio__cornice :global(img) { filter: none; transform: none; }
